@@ -1,0 +1,186 @@
+Line 7288: 0 -> fun SketchPadDialog(
+Line 7289: 0 ->     initialSketch: String = ,
+Line 7290: 0 ->     onDismiss: () -> Unit,
+Line 7291: 0 ->     onSave: (String) -> Unit
+Line 7292: 1 -> ) {
+Line 7293: 1 ->     val paths = remember { mutableStateListOf<SketchPath>() }
+Line 7294: 1 ->     val currentPoints = remember { mutableStateListOf<androidx.compose.ui.geometry.Offset>() }
+Line 7295: 1 ->     
+Line 7296: 1 ->     var brushColor by remember { mutableStateOf(ArtistPlum) }
+Line 7297: 1 ->     var brushSize by remember { mutableStateOf(6f) }
+Line 7298: 1 ->     
+Line 7299: 1 ->     val colors = listOf(ArtistPlum, Color(0xFFAB47BC), Color(0xFFFF7043), Color(0xFF4CAF50), Color(0xFF2196F3), Color.Black)
+Line 7300: 1 ->     val sizes = listOf(4f, 8f, 15f, 25f)
+Line 7301: 1 ->     
+Line 7302: 2 ->     LaunchedEffect(initialSketch) {
+Line 7303: 2 ->         if (initialSketch.startsWith("sketch:
+Line 7304: 2 ->             paths.clear()
+Line 7305: 2 ->             paths.addAll(deserializeSketch(initialSketch))
+Line 7306: 1 ->         }
+Line 7307: 0 ->     }
+Line 7308: 0 ->     
+Line 7309: 0 ->     Dialog(
+Line 7310: 0 ->         onDismissRequest = onDismiss,
+Line 7311: 0 ->         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+Line 7312: 1 ->     ) {
+Line 7313: 1 ->         Surface(
+Line 7314: 1 ->             modifier = Modifier.fillMaxSize(),
+Line 7315: 1 ->             color = Color(0xFFFBFBF9)
+Line 7316: 2 ->         ) {
+Line 7317: 3 ->             Column(modifier = Modifier.fillMaxSize().padding(16.dp).windowInsetsPadding(WindowInsets.safeDrawing)) {
+Line 7318: 3 ->                 Row(
+Line 7319: 3 ->                     modifier = Modifier.fillMaxWidth(),
+Line 7320: 3 ->                     horizontalArrangement = Arrangement.SpaceBetween,
+Line 7321: 3 ->                     verticalAlignment = Alignment.CenterVertically
+Line 7322: 4 ->                 ) {
+Line 7323: 5 ->                     IconButton(onClick = onDismiss) {
+Line 7324: 5 ->                         Icon(Icons.Default.Close, contentDescription = , tint = ArtistPlum)
+Line 7325: 4 ->                     }
+Line 7326: 4 ->                     Text(
+Line 7327: 4 ->                         ,
+Line 7328: 4 ->                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, color = ArtistPlum)
+Line 7329: 4 ->                     )
+Line 7330: 5 ->                     TextButton(onClick = {
+Line 7331: 5 ->                         val serialized = serializeSketch(paths)
+Line 7332: 5 ->                         onSave(serialized)
+Line 7333: 5 ->                     }) {
+Line 7334: 5 ->                         Text(, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold, color = ArtistPlum))
+Line 7335: 4 ->                     }
+Line 7336: 3 ->                 }
+Line 7337: 3 ->                 
+Line 7338: 3 ->                 Spacer(modifier = Modifier.height(12.dp))
+Line 7339: 3 ->                 
+Line 7340: 3 ->                 Box(
+Line 7341: 3 ->                     modifier = Modifier
+Line 7342: 3 ->                         .weight(1f)
+Line 7343: 3 ->                         .fillMaxWidth()
+Line 7344: 3 ->                         .clip(RoundedCornerShape(16.dp))
+Line 7345: 3 ->                         .background(Color.White)
+Line 7346: 3 ->                         .border(1.5.dp, Color(0xFFE2DDD1), RoundedCornerShape(16.dp))
+Line 7347: 4 ->                         .pointerInput(Unit) {
+Line 7348: 5 ->                             awaitPointerEventScope {
+Line 7349: 6 ->                                 while (true) {
+Line 7350: 6 ->                                     val event = awaitPointerEvent()
+Line 7351: 6 ->                                     val change = event.changes.firstOrNull()
+Line 7352: 7 ->                                     if (change != null) {
+Line 7353: 8 ->                                         if (change.pressed) {
+Line 7354: 8 ->                                             currentPoints.add(change.position)
+Line 7355: 8 ->                                         } else {
+Line 7356: 9 ->                                             if (currentPoints.isNotEmpty()) {
+Line 7357: 9 ->                                                 paths.add(SketchPath(brushColor, brushSize, currentPoints.toList()))
+Line 7358: 9 ->                                                 currentPoints.clear()
+Line 7359: 8 ->                                             }
+Line 7360: 7 ->                                         }
+Line 7361: 6 ->                                     }
+Line 7362: 5 ->                                 }
+Line 7363: 4 ->                             }
+Line 7364: 3 ->                         }
+Line 7365: 4 ->                 ) {
+Line 7366: 5 ->                     androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+Line 7367: 6 ->                         paths.forEach { path ->
+Line 7368: 7 ->                             if (path.points.size > 1) {
+Line 7369: 8 ->                                 val composePath = androidx.compose.ui.graphics.Path().apply {
+Line 7370: 8 ->                                     moveTo(path.points[0].x, path.points[0].y)
+Line 7371: 9 ->                                     for (i in 1 until path.points.size) {
+Line 7372: 9 ->                                         lineTo(path.points[i].x, path.points[i].y)
+Line 7373: 8 ->                                     }
+Line 7374: 7 ->                                 }
+Line 7375: 7 ->                                 drawPath(
+Line 7376: 7 ->                                     path = composePath,
+Line 7377: 7 ->                                     color = path.color,
+Line 7378: 7 ->                                     style = androidx.compose.ui.graphics.drawscope.Stroke(
+Line 7379: 7 ->                                         width = path.size,
+Line 7380: 7 ->                                         cap = androidx.compose.ui.graphics.StrokeCap.Round,
+Line 7381: 7 ->                                         join = androidx.compose.ui.graphics.StrokeJoin.Round
+Line 7382: 7 ->                                     )
+Line 7383: 7 ->                                 )
+Line 7384: 7 ->                             } else if (path.points.size == 1) {
+Line 7385: 7 ->                                 drawCircle(color = path.color, radius = path.size / 2f, center = path.points[0])
+Line 7386: 6 ->                             }
+Line 7387: 5 ->                         }
+Line 7388: 5 ->                         
+Line 7389: 6 ->                         if (currentPoints.size > 1) {
+Line 7390: 7 ->                             val activePath = androidx.compose.ui.graphics.Path().apply {
+Line 7391: 7 ->                                 moveTo(currentPoints[0].x, currentPoints[0].y)
+Line 7392: 8 ->                                 for (i in 1 until currentPoints.size) {
+Line 7393: 8 ->                                     lineTo(currentPoints[i].x, currentPoints[i].y)
+Line 7394: 7 ->                                 }
+Line 7395: 6 ->                             }
+Line 7396: 6 ->                             drawPath(
+Line 7397: 6 ->                                 path = activePath,
+Line 7398: 6 ->                                 color = brushColor,
+Line 7399: 6 ->                                 style = androidx.compose.ui.graphics.drawscope.Stroke(
+Line 7400: 6 ->                                     width = brushSize,
+Line 7401: 6 ->                                     cap = androidx.compose.ui.graphics.StrokeCap.Round,
+Line 7402: 6 ->                                     join = androidx.compose.ui.graphics.StrokeJoin.Round
+Line 7403: 6 ->                                 )
+Line 7404: 6 ->                             )
+Line 7405: 5 ->                         }
+Line 7406: 4 ->                     }
+Line 7407: 4 ->                     
+Line 7408: 5 ->                     if (paths.isEmpty() && currentPoints.isEmpty()) {
+Line 7409: 5 ->                         Text(
+Line 7410: 5 ->                             ,
+Line 7411: 5 ->                             color = Color.LightGray,
+Line 7412: 5 ->                             fontSize = 13.sp,
+Line 7413: 5 ->                             modifier = Modifier.align(Alignment.Center)
+Line 7414: 5 ->                         )
+Line 7415: 4 ->                     }
+Line 7416: 3 ->                 }
+Line 7417: 3 ->                 
+Line 7418: 3 ->                 Spacer(modifier = Modifier.height(14.dp))
+Line 7419: 3 ->                 
+Line 7420: 4 ->                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+Line 7421: 5 ->                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+Line 7422: 6 ->                         colors.forEach { c ->
+Line 7423: 6 ->                             val isSel = brushColor == c
+Line 7424: 6 ->                             Box(
+Line 7425: 6 ->                                 modifier = Modifier
+Line 7426: 6 ->                                     .size(30.dp)
+Line 7427: 6 ->                                     .clip(CircleShape)
+Line 7428: 6 ->                                     .background(c)
+Line 7429: 6 ->                                     .border(if (isSel) 2.5.dp else 1.dp, if (isSel) ArtistPlum else Color.LightGray.copy(alpha = 0.5f), CircleShape)
+Line 7430: 6 ->                                     .clickable { brushColor = c }
+Line 7431: 6 ->                             )
+Line 7432: 5 ->                         }
+Line 7433: 4 ->                     }
+Line 7434: 4 ->                     
+Line 7435: 5 ->                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+Line 7436: 6 ->                         IconButton(onClick = {
+Line 7437: 6 ->                             if (paths.isNotEmpty()) paths.removeLast()
+Line 7438: 6 ->                         }) {
+Line 7439: 6 ->                             Icon(Icons.Default.Refresh, contentDescription = , tint = ArtistPlum)
+Line 7440: 5 ->                         }
+Line 7441: 6 ->                         IconButton(onClick = {
+Line 7442: 6 ->                             paths.clear()
+Line 7443: 6 ->                             currentPoints.clear()
+Line 7444: 6 ->                         }) {
+Line 7445: 6 ->                             Icon(Icons.Default.DeleteSweep, contentDescription = , tint = ArtistPlum)
+Line 7446: 5 ->                         }
+Line 7447: 4 ->                     }
+Line 7448: 3 ->                 }
+Line 7449: 3 ->                 
+Line 7450: 3 ->                 Spacer(modifier = Modifier.height(10.dp))
+Line 7451: 3 ->                 
+Line 7452: 4 ->                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+Line 7453: 4 ->                     Text(, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ArtistSlate)
+Line 7454: 5 ->                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
+Line 7455: 6 ->                         sizes.forEach { sz ->
+Line 7456: 6 ->                             val isSel = brushSize == sz
+Line 7457: 6 ->                             Box(
+Line 7458: 6 ->                                 modifier = Modifier
+Line 7459: 6 ->                                     .clip(RoundedCornerShape(8.dp))
+Line 7460: 6 ->                                     .background(if (isSel) ArtistPlum else Color(0xFFE2DDD1))
+Line 7461: 6 ->                                     .clickable { brushSize = sz }
+Line 7462: 6 ->                                     .padding(horizontal = 12.dp, vertical = 6.dp)
+Line 7463: 7 ->                             ) {
+Line 7464: 7 ->                                 Text(, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (isSel) Color.White else CocoaDark)
+Line 7465: 6 ->                             }
+Line 7466: 5 ->                         }
+Line 7467: 4 ->                     }
+Line 7468: 3 ->                 }
+Line 7469: 2 ->             }
+Line 7470: 1 ->         }
+Line 7471: 0 ->     }
+Line 7472: -1 -> }
+Line 7473: -1 -> 

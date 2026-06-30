@@ -1,0 +1,65 @@
+58: 1 -> fun applySyntaxToSelection(value: TextFi
+78: 1 -> fun convertUriToBase64(context: android.
+105: 1 -> fun getMarkdownAnnotatedString(content: 
+255: 2 -> override fun filter(text: androidx.compo
+264: 1 -> fun AlofzDailyApp(viewModel: AppViewMode
+326: 4 -> override fun onPreScroll(available: Offs
+342: 3 -> override fun onPostScroll(
+356: 4 -> override suspend fun onPreFling(availabl
+1296: 0 -> fun ProfileCustomizerDialog(
+2253: 0 -> fun HabitsTabContent(
+2263: 2 -> fun getHabitTimeSlot(timeStr: String): P
+2281: 2 -> fun getHabitTimeMillis(timeStr: String):
+2436: 0 -> fun HabitDetailsModal(
+2497: 0 -> fun TasksTabContent(
+2863: 0 -> fun TaskRowItem(
+3206: 0 -> fun CalendarTabContent(
+3423: 0 -> fun TaskCalendarRowItem(
+3524: 0 -> fun HabitCalendarRowItem(
+3605: 1 -> fun EventRowItem(event: Event, onDelete:
+3704: 0 -> fun NotesTabContent(
+4031: 0 -> fun NoteStickyItem(
+4274: 0 -> fun MoneyTabContent(
+4458: 0 -> fun TransactionRowItem(
+4540: 0 -> fun HabitDialog(
+4945: 0 -> fun AddTaskDialog(
+5566: 0 -> fun EditTaskDialog(
+6197: 0 -> fun AddEventDialog(
+6426: 0 -> fun AddNoteDialog(
+7001: 1 -> fun serializeSketch(paths: List<SketchPa
+7015: 1 -> fun deserializeSketch(sketchStr: String)
+7046: 1 -> fun SketchViewer(sketchStr: String, modi
+7084: 0 -> fun SelectionMarkdownToolbar(
+7287: 0 -> fun SketchPadDialog(
+7475: 1 -> fun evaluateMathExpression(expr: String)
+7480: 3 -> fun eval(str: String): Double {
+7484: 5 -> fun nextChar() {
+7487: 5 -> fun eat(charToEat: Int): Boolean {
+7495: 5 -> fun parse(): Double {
+7501: 5 -> fun parseExpression(): Double {
+7509: 5 -> fun parseTerm(): Double {
+7517: 5 -> fun parseFactor(): Double {
+7547: 1 -> fun solveMathNotesInText(text: String): 
+7573: 1 -> fun parseNoteMarkup(content: String): an
+7726: 0 -> fun NoteDetailDialog(
+7768: 2 -> fun startAudioRecording() {
+8718: 2 -> fun AddMoneyDialog(
+8925: 3 -> fun AlofzCloudProgression(progress: Floa
+9076: 2 -> fun AnalyticsTabContent(
+9086: 2 -> fun AdvancedAnalyticsDashboard(
+9236: 3 -> fun AnalyticsKpiCard(title: String, valu
+9258: 4 -> fun postData(json: String) {
+9266: 4 -> fun getData(): String {
+9271: 4 -> fun openFile(uri: String) {
+9310: 3 -> fun WebTabContent(viewModel: AppViewMode
+9394: 8 -> override fun onPageFinished(view: androi
+9426: 2 -> fun CorporateSlateAppUI(
+9783: 2 -> fun CorporateHabitsScreen(
+9934: 2 -> fun CorporateTasksScreen(
+10724: 2 -> fun CorporateCalendarScreen(
+11550: 2 -> fun CorporateNotesScreen(
+11765: 2 -> fun CorporateMoneyScreen(
+11929: 3 -> fun CorporateAnalyticsScreen(tasks: List
+11933: 2 -> fun AddPlannerItemDialog(
+12107: 2 -> fun EditPlannerItemDialog(
+12287: 2 -> fun DayPlannerItemRow(

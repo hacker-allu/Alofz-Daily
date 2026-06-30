@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_dashboard_bg"
+    android:padding="16dp">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/dash_greeting"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Good Morning, Aloof"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF" />
+        <ImageView
+            android:id="@+id/dash_refresh"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_widget_refresh"
+            android:contentDescription="Refresh"
+            android:tint="#FFFFFF" />
+    </LinearLayout>
+
+    <view android:layout_width="match_parent" android:layout_height="1dp" android:background="#40FFFFFF" android:layout_marginTop="12dp" android:layout_marginBottom="12dp"/>
+
+    <!-- Summary Items -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:weightSum="4"
+        android:baselineAligned="false">
+        
+        <!-- Tasks -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tasks" android:textColor="#B0BEC5" android:textSize="12sp"/>
+            <TextView android:id="@+id/dash_tasks_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <!-- Habits -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Habits" android:textColor="#B0BEC5" android:textSize="12sp"/>
+            <TextView android:id="@+id/dash_habits_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <!-- Events -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Events" android:textColor="#B0BEC5" android:textSize="12sp"/>
+            <TextView android:id="@+id/dash_events_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <!-- Completion -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Done" android:textColor="#B0BEC5" android:textSize="12sp"/>
+            <TextView android:id="@+id/dash_completion" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0%" android:textColor="#4CAF50" android:textSize="18sp" android:textStyle="bold" android:layout_marginTop="4dp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <view android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
+
+    <!-- Quick Actions -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:weightSum="3"
+        android:layout_marginTop="16dp">
+        
+        <FrameLayout android:id="@+id/btn_dash_add_task" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:padding="2dp">
+            <TextView android:layout_width="match_parent" android:layout_height="36dp" android:background="@drawable/widget_btn_bg" android:gravity="center" android:text="+ Task" android:textColor="#1E1E1E" android:textSize="12sp" android:textStyle="bold"/>
+        </FrameLayout>
+        
+        <FrameLayout android:id="@+id/btn_dash_add_habit" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:padding="2dp">
+            <TextView android:layout_width="match_parent" android:layout_height="36dp" android:background="@drawable/widget_btn_bg" android:gravity="center" android:text="+ Habit" android:textColor="#1E1E1E" android:textSize="12sp" android:textStyle="bold"/>
+        </FrameLayout>
+
+        <FrameLayout android:id="@+id/btn_dash_add_note" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:padding="2dp">
+            <TextView android:layout_width="match_parent" android:layout_height="36dp" android:background="@drawable/widget_btn_bg" android:gravity="center" android:text="+ Note" android:textColor="#1E1E1E" android:textSize="12sp" android:textStyle="bold"/>
+        </FrameLayout>
+    </LinearLayout>
+
+</LinearLayout>

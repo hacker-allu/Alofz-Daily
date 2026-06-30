@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Main cork background card -->
+    <path
+        android:pathData="M15,15 h90 a10,10 0 0 1 10,10 v70 a10,10 0 0 1 -10,10 h-90 a10,10 0 0 1 -10,-10 v-70 a10,10 0 0 1 10,-10 Z"
+        android:fillColor="#EFEBE9"
+        android:strokeColor="#BCAAA4"
+        android:strokeWidth="2"/>
+    <!-- Left Sticky Note -->
+    <path
+        android:pathData="M22,25 h32 a4,4 0 0 1 4,4 v55 a4,4 0 0 1 -4,4 h-32 a4,4 0 0 1 -4,-4 v-55 a4,4 0 0 1 4,-4 Z"
+        android:fillColor="#FCE4EC"
+        android:strokeColor="#F8BBD0"
+        android:strokeWidth="1"/>
+    <!-- Red pin top -->
+    <path
+        android:pathData="M38,20 A3,3 0 1 1 32,20 A3,3 0 1 1 38,20 Z"
+        android:fillColor="#D81B60"/>
+    <!-- Right Sticky Note -->
+    <path
+        android:pathData="M64,25 h32 a4,4 0 0 1 4,4 v55 a4,4 0 0 1 -4,4 h-32 a4,4 0 0 1 -4,-4 v-55 a4,4 0 0 1 4,-4 Z"
+        android:fillColor="#FFFDE7"
+        android:strokeColor="#FFF9C4"
+        android:strokeWidth="1"/>
+    <!-- Blue pin top -->
+    <path
+        android:pathData="M80,20 A3,3 0 1 1 74,20 A3,3 0 1 1 80,20 Z"
+        android:fillColor="#1E88E5"/>
+    <!-- Sticky written line mockups -->
+    <path
+        android:pathData="M26,38 h24"
+        android:strokeColor="#880E4F"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M26,50 h15"
+        android:strokeColor="#880E4F"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M68,38 h24"
+        android:strokeColor="#5D4037"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"/>
+    <path
+        android:pathData="M68,50 h18"
+        android:strokeColor="#5D4037"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"/>
+</vector>

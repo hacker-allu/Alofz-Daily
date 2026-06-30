@@ -1,0 +1,410 @@
+Line 4541: 0 -> fun HabitDialog(
+Line 4542: 0 ->     taskToEdit: Task? = null,
+Line 4543: 0 ->     onDismiss: () -> Unit,
+Line 4544: 0 ->     onSave: (title: String, category: String, priority: String, isHabit: Boolean, dueDate: String, dueTime: String, hasReminder: Boolean, repeatInterval: String, imageUri: String?, detailNote: String) -> Unit
+Line 4545: 1 -> ) {
+Line 4546: 1 ->     val initialParts = taskToEdit?.imageUri?.split()
+Line 4547: 1 ->     val initialStickerId = initialParts?.getOrNull(0)?.takeIf { it.isNotBlank() }
+Line 4548: 1 ->     val initialColorHex = initialParts?.getOrNull(1)?.takeIf { it.isNotBlank() }
+Line 4549: 1 -> 
+Line 4550: 1 ->     var title by remember { mutableStateOf(taskToEdit?.title ?: ) }
+Line 4551: 1 ->     var detailNote by remember { mutableStateOf(taskToEdit?.detailNote ?: ) }
+Line 4552: 1 ->     var selectedCategory by remember { mutableStateOf((taskToEdit?.category?.takeIf { it.isNotBlank() }) ?: ) }
+Line 4553: 1 ->     var categoryMenuExpanded by remember { mutableStateOf(false) }
+Line 4554: 1 ->     var selectedPriority by remember { mutableStateOf((taskToEdit?.priorityTag?.takeIf { it.isNotBlank() }) ?: ) }
+Line 4555: 1 ->     var isHabit = true
+Line 4556: 1 ->     var dueDate by remember { mutableStateOf(taskToEdit?.dueDate ?: ) }
+Line 4557: 1 ->     var dueTime by remember { mutableStateOf((taskToEdit?.dueTime?.takeIf { it.isNotBlank() }) ?: ) }
+Line 4558: 1 ->     var hasReminder by remember { mutableStateOf(taskToEdit?.hasReminder ?: true) }
+Line 4559: 1 ->     
+Line 4560: 1 ->     val initialRepeat = taskToEdit?.repeatInterval?.takeIf { it !=  } ?: 
+Line 4561: 1 ->     val isBuiltInRepeat = listOf(, , , , , ).contains(initialRepeat)
+Line 4562: 1 ->     
+Line 4563: 1 ->     var repeatInterval by remember { mutableStateOf(if (isBuiltInRepeat) initialRepeat else ) }
+Line 4564: 1 ->     var customRepeatValue by remember { mutableStateOf(if (isBuiltInRepeat)  else initialRepeat) }
+Line 4565: 1 ->     
+Line 4566: 1 ->     var selectedSticker by remember { mutableStateOf<String?>(initialStickerId) }
+Line 4567: 1 ->     var selectedColor by remember { mutableStateOf<String?>(initialColorHex) }
+Line 4568: 1 -> 
+Line 4569: 1 ->     var showTimePanel by remember { mutableStateOf(false) }
+Line 4570: 1 ->     var showRepeatPanel by remember { mutableStateOf(false) }
+Line 4571: 1 ->     var showStickerPanel by remember { mutableStateOf(false) }
+Line 4572: 1 -> 
+Line 4573: 1 ->     val categories = listOf(, , , , , , , )
+Line 4574: 1 ->     val priorities = listOf(, , )
+Line 4575: 1 ->     val repeatOptions = listOf(, , , , , , )
+Line 4576: 1 -> 
+Line 4577: 1 ->     val context = androidx.compose.ui.platform.LocalContext.current
+Line 4578: 1 -> 
+Line 4579: 1 ->     val stickers = listOf(
+Line 4580: 1 ->          to ,
+Line 4581: 1 ->          to ,
+Line 4582: 1 ->          to ,
+Line 4583: 1 ->          to ,
+Line 4584: 1 ->          to ,
+Line 4585: 1 ->          to ,
+Line 4586: 1 ->          to 
+Line 4587: 1 ->     )
+Line 4588: 1 ->     val colors = listOf(
+Line 4589: 1 ->          to ,
+Line 4590: 1 ->          to ,
+Line 4591: 1 ->          to ,
+Line 4592: 1 ->          to ,
+Line 4593: 1 ->          to 
+Line 4594: 1 ->     )
+Line 4595: 1 -> 
+Line 4596: 1 ->     Dialog(
+Line 4597: 1 ->         onDismissRequest = onDismiss,
+Line 4598: 1 ->         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+Line 4599: 2 ->     ) {
+Line 4600: 2 ->         Box(
+Line 4601: 2 ->             modifier = Modifier
+Line 4602: 2 ->                 .fillMaxSize()
+Line 4603: 2 ->                 .clickable(
+Line 4604: 2 ->                     onClick = onDismiss,
+Line 4605: 2 ->                     interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+Line 4606: 2 ->                     indication = null
+Line 4607: 2 ->                 ),
+Line 4608: 2 ->             contentAlignment = Alignment.BottomCenter
+Line 4609: 3 ->         ) {
+Line 4610: 3 ->             Surface(
+Line 4611: 3 ->                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+Line 4612: 3 ->                 color = Color.White,
+Line 4613: 3 ->                 border = BorderStroke(2.dp, ArtistBorder),
+Line 4614: 3 ->                 modifier = Modifier
+Line 4615: 3 ->                     .fillMaxWidth()
+Line 4616: 3 ->                     .clickable(
+Line 4617: 3 ->                         onClick = {},
+Line 4618: 3 ->                         interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+Line 4619: 3 ->                         indication = null
+Line 4620: 3 ->                     )
+Line 4621: 4 ->             ) {
+Line 4622: 4 ->                 Column(
+Line 4623: 4 ->                     modifier = Modifier
+Line 4624: 4 ->                         .fillMaxWidth()
+Line 4625: 4 ->                         .navigationBarsPadding()
+Line 4626: 4 ->                         .padding(20.dp),
+Line 4627: 4 ->                     verticalArrangement = Arrangement.spacedBy(12.dp)
+Line 4628: 5 ->                 ) {
+Line 4629: 5 ->                     Row(
+Line 4630: 5 ->                         modifier = Modifier.fillMaxWidth(),
+Line 4631: 5 ->                         horizontalArrangement = Arrangement.SpaceBetween,
+Line 4632: 5 ->                         verticalAlignment = Alignment.CenterVertically
+Line 4633: 6 ->                     ) {
+Line 4634: 6 ->                         Text(
+Line 4635: 6 ->                             text = ,
+Line 4636: 6 ->                             style = MaterialTheme.typography.titleMedium.copy(
+Line 4637: 6 ->                                 fontWeight = FontWeight.Black,
+Line 4638: 6 ->                                 color = ArtistPlum
+Line 4639: 6 ->                             )
+Line 4640: 6 ->                         )
+Line 4641: 7 ->                         IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+Line 4642: 7 ->                             Icon(Icons.Default.Clear, contentDescription = , tint = ArtistSlate)
+Line 4643: 6 ->                         }
+Line 4644: 5 ->                     }
+Line 4645: 5 -> 
+Line 4646: 5 ->                     
+Line 4647: 5 ->                     OutlinedTextField(
+Line 4648: 5 ->                         value = title,
+Line 4649: 5 ->                         onValueChange = { title = it },
+Line 4650: 5 ->                         placeholder = { Text(, fontSize = 13.sp) },
+Line 4651: 5 ->                         singleLine = true,
+Line 4652: 5 ->                         colors = OutlinedTextFieldDefaults.colors(
+Line 4653: 5 ->                             focusedTextColor = ArtistInk,
+Line 4654: 5 ->                             focusedBorderColor = ArtistPlum,
+Line 4655: 5 ->                             unfocusedBorderColor = ArtistBorder
+Line 4656: 5 ->                         ),
+Line 4657: 5 ->                         shape = RoundedCornerShape(16.dp),
+Line 4658: 5 ->                         modifier = Modifier.fillMaxWidth()
+Line 4659: 5 ->                     )
+Line 4660: 5 -> 
+Line 4661: 5 ->                     
+Line 4662: 5 ->                     OutlinedTextField(
+Line 4663: 5 ->                         value = detailNote,
+Line 4664: 5 ->                         onValueChange = { detailNote = it },
+Line 4665: 5 ->                         placeholder = { Text(, fontSize = 12.sp) },
+Line 4666: 5 ->                         maxLines = 3,
+Line 4667: 5 ->                         colors = OutlinedTextFieldDefaults.colors(
+Line 4668: 5 ->                             focusedTextColor = ArtistInk,
+Line 4669: 5 ->                             focusedBorderColor = ArtistPlum,
+Line 4670: 5 ->                             unfocusedBorderColor = ArtistBorder
+Line 4671: 5 ->                         ),
+Line 4672: 5 ->                         shape = RoundedCornerShape(16.dp),
+Line 4673: 5 ->                         modifier = Modifier.fillMaxWidth()
+Line 4674: 5 ->                     )
+Line 4675: 5 -> 
+Line 4676: 5 ->                     
+Line 4677: 6 ->                     Column(modifier = Modifier.fillMaxWidth()) {
+Line 4678: 6 ->                         Text(
+Line 4679: 6 ->                             ,
+Line 4680: 6 ->                             fontSize = 11.sp,
+Line 4681: 6 ->                             fontWeight = FontWeight.Black,
+Line 4682: 6 ->                             color = ArtistSlate,
+Line 4683: 6 ->                             modifier = Modifier.padding(bottom = 4.dp)
+Line 4684: 6 ->                         )
+Line 4685: 7 ->                         Box(modifier = Modifier.fillMaxWidth()) {
+Line 4686: 7 ->                             Row(
+Line 4687: 7 ->                                 modifier = Modifier
+Line 4688: 7 ->                                     .fillMaxWidth()
+Line 4689: 7 ->                                     .background(ArtistSurface, RoundedCornerShape(12.dp))
+Line 4690: 7 ->                                     .border(1.5.dp, ArtistBorder, RoundedCornerShape(12.dp))
+Line 4691: 7 ->                                     .clickable { categoryMenuExpanded = true }
+Line 4692: 7 ->                                     .padding(horizontal = 14.dp, vertical = 10.dp),
+Line 4693: 7 ->                                 horizontalArrangement = Arrangement.SpaceBetween,
+Line 4694: 7 ->                                 verticalAlignment = Alignment.CenterVertically
+Line 4695: 8 ->                             ) {
+Line 4696: 8 ->                                 Text(
+Line 4697: 8 ->                                     text = selectedCategory,
+Line 4698: 8 ->                                     fontSize = 13.sp,
+Line 4699: 8 ->                                     fontWeight = FontWeight.Bold,
+Line 4700: 8 ->                                     color = ArtistInk
+Line 4701: 8 ->                                 )
+Line 4702: 8 ->                                 Icon(
+Line 4703: 8 ->                                     imageVector = if (categoryMenuExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+Line 4704: 8 ->                                     contentDescription = ,
+Line 4705: 8 ->                                     tint = ArtistPlum,
+Line 4706: 8 ->                                     modifier = Modifier.size(18.dp)
+Line 4707: 8 ->                                 )
+Line 4708: 7 ->                             }
+Line 4709: 7 ->                             
+Line 4710: 7 ->                             DropdownMenu(
+Line 4711: 7 ->                                 expanded = categoryMenuExpanded,
+Line 4712: 7 ->                                 onDismissRequest = { categoryMenuExpanded = false },
+Line 4713: 7 ->                                 modifier = Modifier
+Line 4714: 7 ->                                     .fillMaxWidth(0.85f)
+Line 4715: 7 ->                                     .background(Color.White)
+Line 4716: 7 ->                                     .border(1.dp, ArtistBorder, RoundedCornerShape(8.dp))
+Line 4717: 8 ->                             ) {
+Line 4718: 9 ->                                 categories.forEach { cat ->
+Line 4719: 9 ->                                     DropdownMenuItem(
+Line 4720: 10 ->                                         text = {
+Line 4721: 11 ->                                             Row(verticalAlignment = Alignment.CenterVertically) {
+Line 4722: 11 ->                                                 Text(
+Line 4723: 11 ->                                                     text = cat,
+Line 4724: 11 ->                                                     fontSize = 13.sp,
+Line 4725: 11 ->                                                     fontWeight = FontWeight.Medium,
+Line 4726: 11 ->                                                     color = if (selectedCategory == cat) ArtistPlum else ArtistInk
+Line 4727: 11 ->                                                 )
+Line 4728: 12 ->                                                 if (selectedCategory == cat) {
+Line 4729: 12 ->                                                     Spacer(modifier = Modifier.width(8.dp))
+Line 4730: 12 ->                                                     Icon(
+Line 4731: 12 ->                                                         imageVector = Icons.Default.Check,
+Line 4732: 12 ->                                                         contentDescription = ,
+Line 4733: 12 ->                                                         tint = ArtistPlum,
+Line 4734: 12 ->                                                         modifier = Modifier.size(14.dp)
+Line 4735: 12 ->                                                     )
+Line 4736: 11 ->                                                 }
+Line 4737: 10 ->                                             }
+Line 4738: 9 ->                                         },
+Line 4739: 10 ->                                         onClick = {
+Line 4740: 10 ->                                             selectedCategory = cat
+Line 4741: 10 ->                                             categoryMenuExpanded = false
+Line 4742: 9 ->                                         }
+Line 4743: 9 ->                                     )
+Line 4744: 8 ->                                 }
+Line 4745: 7 ->                             }
+Line 4746: 6 ->                         }
+Line 4747: 5 ->                     }
+Line 4748: 5 -> 
+Line 4749: 5 ->                     
+Line 4750: 5 ->                     val timePickerDialog = android.app.TimePickerDialog(
+Line 4751: 5 ->                         context,
+Line 4752: 6 ->                         { _, h, m ->
+Line 4753: 6 ->                             val amPm = if (h < 12)  else 
+Line 4754: 6 ->                             val hr = if (h % 12 == 0) 12 else h % 12
+Line 4755: 6 ->                             val minStr = if (m < 10)  else 
+Line 4756: 6 ->                             dueTime = 
+Line 4757: 5 ->                         },
+Line 4758: 5 ->                         8, 0, false
+Line 4759: 5 ->                     )
+Line 4760: 5 -> 
+Line 4761: 6 ->                     Column {
+Line 4762: 6 ->                         OutlinedButton(
+Line 4763: 6 ->                             onClick = { timePickerDialog.show() },
+Line 4764: 6 ->                             modifier = Modifier.fillMaxWidth(),
+Line 4765: 6 ->                             shape = RoundedCornerShape(12.dp),
+Line 4766: 6 ->                             colors = ButtonDefaults.outlinedButtonColors(contentColor = ArtistInk),
+Line 4767: 6 ->                             border = BorderStroke(1.dp, ArtistBorder)
+Line 4768: 7 ->                         ) {
+Line 4769: 8 ->                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+Line 4770: 8 ->                                 Icon(Icons.Default.Schedule, contentDescription = , tint = ArtistPlum, modifier = Modifier.size(18.dp))
+Line 4771: 8 ->                                 Spacer(modifier = Modifier.width(8.dp))
+Line 4772: 8 ->                                 Text(if (dueTime.isBlank())  else dueTime, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+Line 4773: 7 ->                             }
+Line 4774: 6 ->                         }
+Line 4775: 6 ->                         
+Line 4776: 6 ->                         
+Line 4777: 6 ->                         Spacer(modifier = Modifier.height(6.dp))
+Line 4778: 6 ->                         Row(
+Line 4779: 6 ->                             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+Line 4780: 6 ->                             horizontalArrangement = Arrangement.spacedBy(6.dp)
+Line 4781: 7 ->                         ) {
+Line 4782: 8 ->                             listOf(, , , , , ).forEach { presetTimeStr ->
+Line 4783: 8 ->                                 val realTimeStr = presetTimeStr.substringAfter().substringBefore()
+Line 4784: 8 ->                                 val label = presetTimeStr.substringBefore()
+Line 4785: 8 ->                                 val isSelected = dueTime == realTimeStr
+Line 4786: 8 ->                                 Box(
+Line 4787: 8 ->                                     modifier = Modifier
+Line 4788: 8 ->                                         .clip(RoundedCornerShape(8.dp))
+Line 4789: 8 ->                                         .background(if (isSelected) ArtistPlum.copy(alpha = 0.15f) else Color.Transparent)
+Line 4790: 8 ->                                         .border(1.dp, if (isSelected) ArtistPlum else ArtistBorder, RoundedCornerShape(8.dp))
+Line 4791: 8 ->                                         .clickable { dueTime = realTimeStr }
+Line 4792: 8 ->                                         .padding(horizontal = 8.dp, vertical = 6.dp)
+Line 4793: 9 ->                                 ) {
+Line 4794: 9 ->                                     Text(label.ifBlank { realTimeStr }, fontSize = 10.sp, color = if (isSelected) ArtistPlum else ArtistSlate, fontWeight = FontWeight.Bold)
+Line 4795: 8 ->                                 }
+Line 4796: 7 ->                             }
+Line 4797: 6 ->                         }
+Line 4798: 5 ->                     }
+Line 4799: 5 -> 
+Line 4800: 5 ->                     
+Line 4801: 5 ->                     Column(
+Line 4802: 5 ->                         modifier = Modifier
+Line 4803: 5 ->                             .fillMaxWidth()
+Line 4804: 5 ->                             .background(ArtistSurface, RoundedCornerShape(16.dp))
+Line 4805: 5 ->                             .border(1.dp, ArtistBorder, RoundedCornerShape(16.dp))
+Line 4806: 5 ->                             .padding(12.dp)
+Line 4807: 6 ->                     ) {
+Line 4808: 6 ->                         Text(, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ArtistPlum)
+Line 4809: 6 ->                         Spacer(modifier = Modifier.height(8.dp))
+Line 4810: 7 ->                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+Line 4811: 8 ->                             items(repeatOptions) { rep ->
+Line 4812: 8 ->                                 val isSelected = repeatInterval == rep
+Line 4813: 8 ->                                 Box(
+Line 4814: 8 ->                                     modifier = Modifier
+Line 4815: 8 ->                                         .clip(RoundedCornerShape(10.dp))
+Line 4816: 8 ->                                         .background(if (isSelected) ArtistPlum else Color.White)
+Line 4817: 8 ->                                         .border(1.dp, if (isSelected) ArtistPlum else ArtistBorder, RoundedCornerShape(10.dp))
+Line 4818: 8 ->                                         .clickable { repeatInterval = rep }
+Line 4819: 8 ->                                         .padding(horizontal = 10.dp, vertical = 6.dp)
+Line 4820: 9 ->                                 ) {
+Line 4821: 9 ->                                     Text(
+Line 4822: 9 ->                                         text = rep,
+Line 4823: 9 ->                                         fontSize = 11.sp,
+Line 4824: 9 ->                                         fontWeight = FontWeight.Bold,
+Line 4825: 9 ->                                         color = if (isSelected) Color.White else ArtistSlate
+Line 4826: 9 ->                                     )
+Line 4827: 8 ->                                 }
+Line 4828: 7 ->                             }
+Line 4829: 6 ->                         }
+Line 4830: 6 -> 
+Line 4831: 7 ->                         if (repeatInterval == ) {
+Line 4832: 7 ->                             OutlinedTextField(
+Line 4833: 7 ->                                 value = customRepeatValue,
+Line 4834: 7 ->                                 onValueChange = { customRepeatValue = it },
+Line 4835: 7 ->                                 placeholder = { Text(, fontSize = 11.sp) },
+Line 4836: 7 ->                                 singleLine = true,
+Line 4837: 7 ->                                 colors = OutlinedTextFieldDefaults.colors(
+Line 4838: 7 ->                                     focusedTextColor = ArtistInk,
+Line 4839: 7 ->                                     unfocusedTextColor = ArtistInk,
+Line 4840: 7 ->                                     focusedBorderColor = ArtistPlum,
+Line 4841: 7 ->                                     unfocusedBorderColor = ArtistBorder,
+Line 4842: 7 ->                                     focusedContainerColor = Color.White,
+Line 4843: 7 ->                                     unfocusedContainerColor = Color.White
+Line 4844: 7 ->                                 ),
+Line 4845: 7 ->                                 shape = RoundedCornerShape(12.dp),
+Line 4846: 7 ->                                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+Line 4847: 7 ->                             )
+Line 4848: 6 ->                         }
+Line 4849: 5 ->                     }
+Line 4850: 5 -> 
+Line 4851: 5 ->                     
+Line 4852: 5 ->                     var showColorPicker by remember { mutableStateOf(false) }
+Line 4853: 6 ->                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { showColorPicker = !showColorPicker }.padding(vertical = 8.dp)) {
+Line 4854: 6 ->                         Icon(Icons.Default.Palette, contentDescription = , tint = ArtistPlum, modifier = Modifier.size(20.dp))
+Line 4855: 6 ->                         Spacer(modifier = Modifier.width(8.dp))
+Line 4856: 6 ->                         Text(if (showColorPicker)  else , fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ArtistPlum)
+Line 4857: 5 ->                     }
+Line 4858: 5 ->                     
+Line 4859: 6 ->                     if (showColorPicker) {
+Line 4860: 6 ->                         Column(
+Line 4861: 6 ->                             modifier = Modifier
+Line 4862: 6 ->                                 .fillMaxWidth()
+Line 4863: 6 ->                                 .background(ArtistSurface, RoundedCornerShape(16.dp))
+Line 4864: 6 ->                                 .border(1.dp, ArtistBorder, RoundedCornerShape(16.dp))
+Line 4865: 6 ->                                 .padding(12.dp),
+Line 4866: 6 ->                             verticalArrangement = Arrangement.spacedBy(6.dp)
+Line 4867: 7 ->                         ) {
+Line 4868: 7 ->                             Text(, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ArtistPlum)
+Line 4869: 7 ->                             Row(
+Line 4870: 7 ->                                 modifier = Modifier
+Line 4871: 7 ->                                     .fillMaxWidth()
+Line 4872: 7 ->                                     .horizontalScroll(rememberScrollState()),
+Line 4873: 7 ->                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
+Line 4874: 8 ->                             ) {
+Line 4875: 9 ->                                 colors.forEach { (colorName, hex) ->
+Line 4876: 9 ->                                     val isSelected = selectedColor == hex
+Line 4877: 9 ->                                     Box(
+Line 4878: 9 ->                                         modifier = Modifier
+Line 4879: 9 ->                                             .size(24.dp)
+Line 4880: 9 ->                                             .clip(CircleShape)
+Line 4881: 9 ->                                             .background(androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(hex)))
+Line 4882: 9 ->                                             .border(2.dp, if (isSelected) ArtistPlum else Color.Transparent, CircleShape)
+Line 4883: 10 ->                                             .clickable {
+Line 4884: 10 ->                                                 selectedColor = if (isSelected) null else hex
+Line 4885: 9 ->                                             }
+Line 4886: 9 ->                                     )
+Line 4887: 8 ->                                 }
+Line 4888: 7 ->                             }
+Line 4889: 6 ->                         }
+Line 4890: 6 -> 
+Line 4891: 6 ->                     Spacer(modifier = Modifier.height(4.dp))
+Line 4892: 6 -> 
+Line 4893: 6 ->                     
+Line 4894: 6 ->                     Row(
+Line 4895: 6 ->                         modifier = Modifier.fillMaxWidth(),
+Line 4896: 6 ->                         horizontalArrangement = Arrangement.spacedBy(10.dp)
+Line 4897: 7 ->                     ) {
+Line 4898: 7 ->                         OutlinedButton(
+Line 4899: 7 ->                             onClick = onDismiss,
+Line 4900: 7 ->                             shape = RoundedCornerShape(16.dp),
+Line 4901: 7 ->                             modifier = Modifier.weight(1f),
+Line 4902: 7 ->                             colors = ButtonDefaults.outlinedButtonColors(contentColor = ArtistSlate),
+Line 4903: 7 ->                             border = BorderStroke(1.5.dp, ArtistBorder)
+Line 4904: 8 ->                         ) {
+Line 4905: 8 ->                             Text(, fontWeight = FontWeight.Bold)
+Line 4906: 7 ->                         }
+Line 4907: 7 -> 
+Line 4908: 7 ->                         Button(
+Line 4909: 8 ->                             onClick = {
+Line 4910: 9 ->                                 if (title.isNotBlank()) {
+Line 4911: 10 ->                                     val compiledImageUri = if (selectedSticker != null || selectedColor != null) {
+Line 4912: 10 ->                                         
+Line 4913: 10 ->                                     } else {
+Line 4914: 10 ->                                         null
+Line 4915: 9 ->                                     }
+Line 4916: 9 ->                                     onSave(
+Line 4917: 9 ->                                         title,
+Line 4918: 9 ->                                         selectedCategory,
+Line 4919: 9 ->                                         selectedPriority,
+Line 4920: 9 ->                                         isHabit,
+Line 4921: 9 ->                                         dueDate,
+Line 4922: 9 ->                                         dueTime,
+Line 4923: 9 ->                                         hasReminder,
+Line 4924: 9 ->                                         if (repeatInterval == ) customRepeatValue else repeatInterval,
+Line 4925: 9 ->                                         compiledImageUri,
+Line 4926: 9 ->                                         detailNote
+Line 4927: 9 ->                                     )
+Line 4928: 8 ->                                 }
+Line 4929: 7 ->                             },
+Line 4930: 7 ->                             shape = RoundedCornerShape(16.dp),
+Line 4931: 7 ->                             modifier = Modifier.weight(1.2f),
+Line 4932: 7 ->                             colors = ButtonDefaults.buttonColors(containerColor = ArtistPlum, contentColor = Color.White)
+Line 4933: 8 ->                         ) {
+Line 4934: 8 ->                             Text(, fontWeight = FontWeight.Bold)
+Line 4935: 7 ->                         }
+Line 4936: 6 ->                     }
+Line 4937: 5 ->                 }
+Line 4938: 4 ->             }
+Line 4939: 3 ->         }
+Line 4940: 2 ->     }
+Line 4941: 1 -> }
+Line 4942: 1 -> 
+Line 4943: 1 -> 
+Line 4944: 1 -> @Composable
+Line 4945: 1 -> fun AddTaskDialog(
+Line 4946: 1 ->     onDismiss: () -> Unit,
+Line 4947: 1 ->     onSave: (
+Line 4948: 1 ->         title: String,
+Line 4949: 1 ->         category: String,
+Line 4950: 1 ->         priority: String,

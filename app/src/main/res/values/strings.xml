@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Alofz Daily</string>
+    <string name="widget_tasks_desc">Check active task checklists and cute bunnies status instantly.</string>
+    <string name="widget_notes_desc">Sticky pinboards to track thoughts, secrets, and documents side-by-side.</string>
+    <string name="widget_habits_desc">Track daily routine completions and keep active streaks glowing.</string>
+    <string name="widget_coins_desc">Track ledger balances, audited liquidity metrics, and cash-flow totals.</string>
+    <string name="widget_calendar_desc">A cozy monthly scheduled events calendar widget tracker.</string>
+</resources>

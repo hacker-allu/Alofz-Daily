@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_notes"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Header Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Corkboard Note Board 📌"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="#5D4037" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sticky Pinboard"
+            android:textSize="9sp"
+            android:textColor="#8D6E63"
+            android:textStyle="italic" />
+    </LinearLayout>
+
+    <!-- Notes side-by-side -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:baselineAligned="false">
+
+        <!-- Left note: Draft note -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_note_bg"
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:layout_marginRight="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="Draft note"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:textColor="#880E4F" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📌"
+                    android:textSize="9sp"/>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#FFD1D8"
+                android:layout_marginTop="3dp"
+                android:layout_marginBottom="4dp"
+                android:text="" />
+
+            <TextView
+                android:id="@+id/widget_note_text_1"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:text="Always stay happy and design beautifully every moment 🌸"
+                android:textSize="9sp"
+                android:textColor="#4A4A4A"
+                android:ellipsize="end"
+                android:maxLines="4" />
+        </LinearLayout>
+
+        <!-- Right note: Secret draft -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_note_secret_bg"
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:layout_marginLeft="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="Secret draft"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:textColor="#616161" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📌"
+                    android:textSize="9sp"/>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#FFF59D"
+                android:layout_marginTop="3dp"
+                android:layout_marginBottom="4dp"
+                android:text="" />
+
+            <TextView
+                android:id="@+id/widget_note_text_2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:text="Alofz secrets coordinates: bunny treats are hidden under the sofa!"
+                android:textSize="9sp"
+                android:textColor="#4A4A4A"
+                android:ellipsize="end"
+                android:maxLines="4" />
+        </LinearLayout>
+
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,990 @@
+Line 7725: 0 -> 
+Line 7726: 0 -> @Composable
+Line 7727: 0 -> fun NoteDetailDialog(
+Line 7728: 0 ->     note: Note,
+Line 7729: 0 ->     onDismiss: () -> Unit,
+Line 7730: 0 ->     onDelete: () -> Unit,
+Line 7731: 0 ->     onSaveEdit: (Note) -> Unit
+Line 7732: 1 -> ) {
+Line 7733: 1 ->     var isEditing by remember { mutableStateOf(false) }
+Line 7734: 1 -> 
+Line 7735: 1 ->     
+Line 7736: 1 ->     var detailMediaPlayer by remember { mutableStateOf<android.media.MediaPlayer?>(null) }
+Line 7737: 1 ->     var isPlayingDetailAudio by remember { mutableStateOf(false) }
+Line 7738: 1 -> 
+Line 7739: 2 ->     DisposableEffect(Unit) {
+Line 7740: 3 ->         onDispose {
+Line 7741: 3 ->             detailMediaPlayer?.release()
+Line 7742: 2 ->         }
+Line 7743: 1 ->     }
+Line 7744: 1 -> 
+Line 7745: 1 ->     
+Line 7746: 1 ->     val context = androidx.compose.ui.platform.LocalContext.current
+Line 7747: 1 ->     var editedTitle by remember { mutableStateOf(note.title) }
+Line 7748: 1 ->     var editedContentValue by remember { mutableStateOf(TextFieldValue(note.content)) }
+Line 7749: 1 ->     var editedImageUris by remember { mutableStateOf(note.imageUris ?: ) }
+Line 7750: 1 ->     var editedIsFormatted by remember { mutableStateOf(true) } 
+Line 7751: 1 ->     var editedTag by remember { mutableStateOf(note.tag) }
+Line 7752: 1 ->     var editedColor by remember { mutableStateOf(note.colorHex) }
+Line 7753: 1 ->     var editedIsCode by remember { mutableStateOf(note.isCode) }
+Line 7754: 1 -> 
+Line 7755: 1 ->     val editAttachmentsList = remember { mutableStateOf(parseNoteExtraData(note.imageUris ?: ).attachments) }
+Line 7756: 1 ->     val editChecklistItems = remember { mutableStateOf(parseNoteExtraData(note.imageUris ?: ).checklist) }
+Line 7757: 1 -> 
+Line 7758: 2 ->     val updateEditExtraData = { newAttachments: List<NoteSticker>, newChecklist: List<NoteCheckItem> ->
+Line 7759: 2 ->         editAttachmentsList.value = newAttachments
+Line 7760: 2 ->         editChecklistItems.value = newChecklist
+Line 7761: 2 ->         editedImageUris = serializeNoteExtraData(NoteExtraData(newAttachments, newChecklist))
+Line 7762: 1 ->     }
+Line 7763: 1 -> 
+Line 7764: 1 ->     var isRecording by remember { mutableStateOf(false) }
+Line 7765: 1 ->     var recordingDurationSec by remember { mutableStateOf(0) }
+Line 7766: 1 ->     var audioPathState by remember { mutableStateOf(note.audioPath) }
+Line 7767: 1 ->     var recorderInstance by remember { mutableStateOf<android.media.MediaRecorder?>(null) }
+Line 7768: 1 -> 
+Line 7769: 2 ->     fun startAudioRecording() {
+Line 7770: 3 ->         try {
+Line 7771: 3 ->             val audioFile = java.io.File(context.cacheDir, )
+Line 7772: 3 ->             audioPathState = audioFile.absolutePath
+Line 7773: 4 ->             val recorder = android.media.MediaRecorder(context).apply {
+Line 7774: 4 ->                 setAudioSource(android.media.MediaRecorder.AudioSource.MIC)
+Line 7775: 4 ->                 setOutputFormat(android.media.MediaRecorder.OutputFormat.THREE_GPP)
+Line 7776: 4 ->                 setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AMR_NB)
+Line 7777: 4 ->                 setOutputFile(audioFile.absolutePath)
+Line 7778: 4 ->                 prepare()
+Line 7779: 4 ->                 start()
+Line 7780: 3 ->             }
+Line 7781: 3 ->             recorderInstance = recorder
+Line 7782: 3 ->             isRecording = true
+Line 7783: 3 ->             recordingDurationSec = 0
+Line 7784: 3 ->         } catch (e: Exception) {
+Line 7785: 3 ->             e.printStackTrace()
+Line 7786: 2 ->         }
+Line 7787: 1 ->     }
+Line 7788: 1 -> 
+Line 7789: 2 ->     LaunchedEffect(isRecording) {
+Line 7790: 3 ->         if (isRecording) {
+Line 7791: 4 ->             while (isRecording) {
+Line 7792: 4 ->                 kotlinx.coroutines.delay(1000)
+Line 7793: 4 ->                 recordingDurationSec++
+Line 7794: 3 ->             }
+Line 7795: 2 ->         }
+Line 7796: 1 ->     }
+Line 7797: 1 -> 
+Line 7798: 1 ->     val micPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+Line 7799: 1 ->         contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+Line 7800: 2 ->     ) { isGranted ->
+Line 7801: 3 ->         if (isGranted) {
+Line 7802: 3 ->             startAudioRecording()
+Line 7803: 2 ->         }
+Line 7804: 1 ->     }
+Line 7805: 1 -> 
+Line 7806: 1 ->     val editDocPickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+Line 7807: 1 ->         contract = androidx.activity.result.contract.ActivityResultContracts.GetContent()
+Line 7808: 2 ->     ) { uri: android.net.Uri? ->
+Line 7809: 3 ->         if (uri != null) {
+Line 7810: 3 ->             val localPath = convertUriToBase64(context, uri)
+Line 7811: 3 ->             val targetStr = localPath ?: uri.toString()
+Line 7812: 3 ->             val mime = context.contentResolver.getType(uri) ?: 
+Line 7813: 3 ->             val isImage = mime.startsWith()
+Line 7814: 3 ->             
+Line 7815: 4 ->             val sticker = if (isImage) {
+Line 7816: 4 ->                 NoteSticker(type = , uri = targetStr)
+Line 7817: 4 ->             } else {
+Line 7818: 4 ->                 val fileName = getFileName(context, uri)
+Line 7819: 4 ->                 NoteSticker(type = , uri = targetStr, label = fileName)
+Line 7820: 3 ->             }
+Line 7821: 3 ->             updateEditExtraData(editAttachmentsList.value + sticker, editChecklistItems.value)
+Line 7822: 2 ->         }
+Line 7823: 1 ->     }
+Line 7824: 1 -> 
+Line 7825: 1 ->     var showSketchPad by remember { mutableStateOf(false) }
+Line 7826: 1 -> 
+Line 7827: 1 ->     val colorHexes = listOf(, , , , , )
+Line 7828: 1 ->     val tags = listOf(, , , )
+Line 7829: 1 -> 
+Line 7830: 2 ->     val dateStr = remember(note.timestamp) {
+Line 7831: 3 ->         try {
+Line 7832: 3 ->             SimpleDateFormat(, Locale.getDefault()).format(Date(note.timestamp))
+Line 7833: 3 ->         } catch (e: Exception) {
+Line 7834: 3 ->             
+Line 7835: 2 ->         }
+Line 7836: 1 ->     }
+Line 7837: 1 -> 
+Line 7838: 1 ->     Dialog(
+Line 7839: 1 ->         onDismissRequest = onDismiss,
+Line 7840: 1 ->         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+Line 7841: 2 ->     ) {
+Line 7842: 2 ->         Surface(
+Line 7843: 2 ->             modifier = Modifier.fillMaxSize(),
+Line 7844: 2 ->             color = Color(0xFFFFFDFC) 
+Line 7845: 3 ->         ) {
+Line 7846: 3 ->             Column(
+Line 7847: 3 ->                 modifier = Modifier
+Line 7848: 3 ->                     .fillMaxSize()
+Line 7849: 3 ->                     .padding(horizontal = 16.dp)
+Line 7850: 3 ->                     .windowInsetsPadding(WindowInsets.safeDrawing)
+Line 7851: 4 ->             ) {
+Line 7852: 4 ->                 
+Line 7853: 4 ->                 Row(
+Line 7854: 4 ->                     modifier = Modifier
+Line 7855: 4 ->                         .fillMaxWidth()
+Line 7856: 4 ->                         .height(56.dp),
+Line 7857: 4 ->                     horizontalArrangement = Arrangement.SpaceBetween,
+Line 7858: 4 ->                     verticalAlignment = Alignment.CenterVertically
+Line 7859: 5 ->                 ) {
+Line 7860: 5 ->                     Button(
+Line 7861: 6 ->                         onClick = {
+Line 7862: 7 ->                             if (isEditing) {
+Line 7863: 7 ->                                 isEditing = false
+Line 7864: 7 ->                             } else {
+Line 7865: 7 ->                                 onDismiss()
+Line 7866: 6 ->                             }
+Line 7867: 5 ->                         },
+Line 7868: 5 ->                         colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = ArtistPlum),
+Line 7869: 5 ->                         elevation = null,
+Line 7870: 5 ->                         contentPadding = PaddingValues(0.dp)
+Line 7871: 6 ->                     ) {
+Line 7872: 7 ->                         Row(verticalAlignment = Alignment.CenterVertically) {
+Line 7873: 7 ->                             Icon(
+Line 7874: 7 ->                                 Icons.Default.KeyboardArrowLeft,
+Line 7875: 7 ->                                 contentDescription = ,
+Line 7876: 7 ->                                 tint = ArtistPlum,
+Line 7877: 7 ->                                 modifier = Modifier.size(24.dp)
+Line 7878: 7 ->                             )
+Line 7879: 7 ->                             Text(
+Line 7880: 7 ->                                 ,
+Line 7881: 7 ->                                 style = MaterialTheme.typography.bodyLarge.copy(
+Line 7882: 7 ->                                     fontWeight = FontWeight.SemiBold,
+Line 7883: 7 ->                                     color = ArtistPlum
+Line 7884: 7 ->                                 )
+Line 7885: 7 ->                             )
+Line 7886: 6 ->                         }
+Line 7887: 5 ->                     }
+Line 7888: 5 -> 
+Line 7889: 5 ->                     Row(
+Line 7890: 5 ->                         verticalAlignment = Alignment.CenterVertically,
+Line 7891: 5 ->                         horizontalArrangement = Arrangement.spacedBy(4.dp)
+Line 7892: 6 ->                     ) {
+Line 7893: 7 ->                         if (!isEditing) {
+Line 7894: 7 ->                             
+Line 7895: 8 ->                             IconButton(onClick = { isEditing = true }) {
+Line 7896: 8 ->                                 Icon(
+Line 7897: 8 ->                                     Icons.Default.Edit,
+Line 7898: 8 ->                                     contentDescription = ,
+Line 7899: 8 ->                                     tint = ArtistPlum,
+Line 7900: 8 ->                                     modifier = Modifier.size(22.dp)
+Line 7901: 8 ->                                 )
+Line 7902: 7 ->                             }
+Line 7903: 7 ->                             
+Line 7904: 8 ->                             IconButton(onClick = onDelete) {
+Line 7905: 8 ->                                 Icon(
+Line 7906: 8 ->                                     Icons.Default.Delete,
+Line 7907: 8 ->                                     contentDescription = ,
+Line 7908: 8 ->                                     tint = ArtistPlum.copy(alpha = 0.8f),
+Line 7909: 8 ->                                     modifier = Modifier.size(22.dp)
+Line 7910: 8 ->                                 )
+Line 7911: 7 ->                             }
+Line 7912: 7 ->                         } else {
+Line 7913: 7 ->                             
+Line 7914: 7 ->                             Button(
+Line 7915: 8 ->                                 onClick = {
+Line 7916: 8 ->                                     onSaveEdit(
+Line 7917: 8 ->                                         note.copy(
+Line 7918: 8 ->                                             title = editedTitle,
+Line 7919: 8 ->                                             content = editedContentValue.text,
+Line 7920: 8 ->                                             imageUris = editedImageUris,
+Line 7921: 8 ->                                             isFormatted = editedIsFormatted,
+Line 7922: 8 ->                                             tag = editedTag,
+Line 7923: 8 ->                                             colorHex = editedColor,
+Line 7924: 8 ->                                             isCode = editedIsCode
+Line 7925: 8 ->                                         )
+Line 7926: 8 ->                                     )
+Line 7927: 8 ->                                     isEditing = false
+Line 7928: 7 ->                                 },
+Line 7929: 7 ->                                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = ArtistPlum),
+Line 7930: 7 ->                                 elevation = null,
+Line 7931: 7 ->                                 contentPadding = PaddingValues(horizontal = 8.dp)
+Line 7932: 8 ->                             ) {
+Line 7933: 8 ->                                 Text(
+Line 7934: 8 ->                                     ,
+Line 7935: 8 ->                                     style = MaterialTheme.typography.bodyLarge.copy(
+Line 7936: 8 ->                                         fontWeight = FontWeight.Bold,
+Line 7937: 8 ->                                         color = ArtistPlum
+Line 7938: 8 ->                                     )
+Line 7939: 8 ->                                 )
+Line 7940: 7 ->                             }
+Line 7941: 6 ->                         }
+Line 7942: 5 ->                     }
+Line 7943: 4 ->                 }
+Line 7944: 4 -> 
+Line 7945: 5 ->                 if (isEditing) {
+Line 7946: 5 ->                     
+Line 7947: 5 ->                     Box(
+Line 7948: 5 ->                         modifier = Modifier
+Line 7949: 5 ->                             .weight(1f)
+Line 7950: 6 ->                     ) {
+Line 7951: 6 ->                         Column(
+Line 7952: 6 ->                             modifier = Modifier
+Line 7953: 6 ->                                 .fillMaxSize()
+Line 7954: 7 ->                         ) {
+Line 7955: 7 ->                             Column(
+Line 7956: 7 ->                                 modifier = Modifier
+Line 7957: 7 ->                                     .weight(1f)
+Line 7958: 7 ->                                     .verticalScroll(rememberScrollState())
+Line 7959: 8 ->                             ) {
+Line 7960: 8 ->                             
+Line 7961: 8 ->                             Row(
+Line 7962: 8 ->                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+Line 7963: 8 ->                                 horizontalArrangement = Arrangement.SpaceBetween,
+Line 7964: 8 ->                                 verticalAlignment = Alignment.CenterVertically
+Line 7965: 9 ->                             ) {
+Line 7966: 9 ->                                 Row(
+Line 7967: 9 ->                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
+Line 7968: 9 ->                                     modifier = Modifier
+Line 7969: 9 ->                                         .weight(1f)
+Line 7970: 9 ->                                         .horizontalScroll(rememberScrollState())
+Line 7971: 10 ->                                 ) {
+Line 7972: 11 ->                                     tags.forEach { t ->
+Line 7973: 11 ->                                         val isSelected = editedTag == t
+Line 7974: 11 ->                                         Box(
+Line 7975: 11 ->                                             modifier = Modifier
+Line 7976: 11 ->                                                 .clip(RoundedCornerShape(12.dp))
+Line 7977: 11 ->                                                 .background(if (isSelected) ArtistPlum else Color(0xFFF2F0E9))
+Line 7978: 11 ->                                                 .clickable { editedTag = t }
+Line 7979: 11 ->                                                 .padding(horizontal = 10.dp, vertical = 6.dp)
+Line 7980: 12 ->                                         ) {
+Line 7981: 12 ->                                             Text(
+Line 7982: 12 ->                                                 text = t,
+Line 7983: 12 ->                                                 fontSize = 11.sp,
+Line 7984: 12 ->                                                 fontWeight = FontWeight.Bold,
+Line 7985: 12 ->                                                 color = if (isSelected) Color.White else ArtistInk.copy(alpha = 0.7f)
+Line 7986: 12 ->                                             )
+Line 7987: 11 ->                                         }
+Line 7988: 10 ->                                     }
+Line 7989: 9 ->                                 }
+Line 7990: 9 -> 
+Line 7991: 9 ->                                 Spacer(modifier = Modifier.width(8.dp))
+Line 7992: 9 -> 
+Line 7993: 10 ->                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+Line 7994: 11 ->                                     colorHexes.forEach { col ->
+Line 7995: 11 ->                                         val paint = Color(android.graphics.Color.parseColor(col))
+Line 7996: 11 ->                                         Box(
+Line 7997: 11 ->                                             modifier = Modifier
+Line 7998: 11 ->                                                 .size(18.dp)
+Line 7999: 11 ->                                                 .clip(CircleShape)
+Line 8000: 11 ->                                                 .background(paint)
+Line 8001: 11 ->                                                 .border(
+Line 8002: 11 ->                                                     width = if (editedColor == col) 1.5.dp else 0.dp,
+Line 8003: 11 ->                                                     color = if (editedColor == col) ArtistInk else Color.Transparent,
+Line 8004: 11 ->                                                     shape = CircleShape
+Line 8005: 11 ->                                                 )
+Line 8006: 11 ->                                                 .clickable { editedColor = col }
+Line 8007: 11 ->                                         )
+Line 8008: 10 ->                                     }
+Line 8009: 9 ->                                 }
+Line 8010: 8 ->                             }
+Line 8011: 8 -> 
+Line 8012: 8 ->                             Spacer(modifier = Modifier.height(8.dp))
+Line 8013: 8 -> 
+Line 8014: 8 ->                             Row(
+Line 8015: 8 ->                                 modifier = Modifier
+Line 8016: 8 ->                                     .fillMaxWidth()
+Line 8017: 8 ->                                     .clip(RoundedCornerShape(12.dp))
+Line 8018: 8 ->                                     .background(Color(0xFFF2F0E9))
+Line 8019: 8 ->                                     .clickable { editedIsCode = !editedIsCode }
+Line 8020: 8 ->                                     .padding(horizontal = 12.dp, vertical = 8.dp),
+Line 8021: 8 ->                                 verticalAlignment = Alignment.CenterVertically,
+Line 8022: 8 ->                                 horizontalArrangement = Arrangement.SpaceBetween
+Line 8023: 9 ->                             ) {
+Line 8024: 10 ->                                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+Line 8025: 10 ->                                     Icon(
+Line 8026: 10 ->                                         Icons.Default.Code,
+Line 8027: 10 ->                                         contentDescription = ,
+Line 8028: 10 ->                                         tint = ArtistPlum,
+Line 8029: 10 ->                                         modifier = Modifier.size(18.dp)
+Line 8030: 10 ->                                     )
+Line 8031: 10 ->                                     Spacer(modifier = Modifier.width(8.dp))
+Line 8032: 11 ->                                     Column {
+Line 8033: 11 ->                                         Text(
+Line 8034: 11 ->                                             ,
+Line 8035: 11 ->                                             fontSize = 12.sp,
+Line 8036: 11 ->                                             fontWeight = FontWeight.Bold,
+Line 8037: 11 ->                                             color = ArtistInk
+Line 8038: 11 ->                                         )
+Line 8039: 11 ->                                         Text(
+Line 8040: 11 ->                                             ,
+Line 8041: 11 ->                                             fontSize = 9.sp,
+Line 8042: 11 ->                                             color = ArtistSlate.copy(alpha = 0.7f)
+Line 8043: 11 ->                                         )
+Line 8044: 10 ->                                     }
+Line 8045: 9 ->                                 }
+Line 8046: 9 ->                                 Switch(
+Line 8047: 9 ->                                     checked = editedIsCode,
+Line 8048: 9 ->                                     onCheckedChange = { editedIsCode = it },
+Line 8049: 9 ->                                     colors = SwitchDefaults.colors(
+Line 8050: 9 ->                                         checkedThumbColor = Color.White,
+Line 8051: 9 ->                                         checkedTrackColor = ArtistPlum,
+Line 8052: 9 ->                                         uncheckedThumbColor = Color.Gray,
+Line 8053: 9 ->                                         uncheckedTrackColor = Color.LightGray
+Line 8054: 9 ->                                     )
+Line 8055: 9 ->                                 )
+Line 8056: 8 ->                             }
+Line 8057: 8 -> 
+Line 8058: 8 ->                             Spacer(modifier = Modifier.height(10.dp))
+Line 8059: 8 -> 
+Line 8060: 8 ->                              
+Line 8061: 8 ->                             TextField(
+Line 8062: 8 ->                                 value = editedTitle,
+Line 8063: 8 ->                                 onValueChange = { editedTitle = it },
+Line 8064: 8 ->                                 placeholder = { Text(, style = MaterialTheme.typography.headlineMedium.copy(color = Color.LightGray)) },
+Line 8065: 8 ->                                 singleLine = true,
+Line 8066: 8 ->                                 colors = TextFieldDefaults.colors(
+Line 8067: 8 ->                                     focusedTextColor = ArtistInk,
+Line 8068: 8 ->                                     unfocusedTextColor = ArtistInk,
+Line 8069: 8 ->                                     focusedContainerColor = Color.Transparent,
+Line 8070: 8 ->                                     unfocusedContainerColor = Color.Transparent,
+Line 8071: 8 ->                                     disabledContainerColor = Color.Transparent,
+Line 8072: 8 ->                                     focusedIndicatorColor = Color.Transparent,
+Line 8073: 8 ->                                     unfocusedIndicatorColor = Color.Transparent
+Line 8074: 8 ->                                 ),
+Line 8075: 8 ->                                 textStyle = MaterialTheme.typography.headlineMedium.copy(
+Line 8076: 8 ->                                     fontWeight = FontWeight.Bold,
+Line 8077: 8 ->                                     color = ArtistInk
+Line 8078: 8 ->                                 ),
+Line 8079: 8 ->                                 modifier = Modifier.fillMaxWidth()
+Line 8080: 8 ->                             )
+Line 8081: 8 -> 
+Line 8082: 8 ->                             Spacer(modifier = Modifier.height(8.dp))
+Line 8083: 8 -> 
+Line 8084: 8 ->                             
+Line 8085: 9 ->                             if (editAttachmentsList.value.isNotEmpty()) {
+Line 8086: 9 ->                                 NoteAttachmentsList(
+Line 8087: 9 ->                                     attachments = editAttachmentsList.value,
+Line 8088: 9 ->                                     isEditing = true,
+Line 8089: 10 ->                                     onDeleteSticker = { cid ->
+Line 8090: 10 ->                                         val filtered = editAttachmentsList.value.filter { it.id != cid }
+Line 8091: 10 ->                                         updateEditExtraData(filtered, editChecklistItems.value)
+Line 8092: 9 ->                                     },
+Line 8093: 9 ->                                     modifier = Modifier
+Line 8094: 9 ->                                         .fillMaxWidth()
+Line 8095: 9 ->                                         .padding(vertical = 8.dp)
+Line 8096: 9 ->                                 )
+Line 8097: 8 ->                             }
+Line 8098: 8 -> 
+Line 8099: 9 ->                             if (editChecklistItems.value.isNotEmpty()) {
+Line 8100: 9 ->                                 DockedChecklistComponent(
+Line 8101: 9 ->                                     checklist = editChecklistItems.value,
+Line 8102: 9 ->                                     isEditing = true,
+Line 8103: 10 ->                                     onUpdateChecklist = { updatedList ->
+Line 8104: 10 ->                                         updateEditExtraData(editAttachmentsList.value, updatedList)
+Line 8105: 9 ->                                     },
+Line 8106: 9 ->                                     modifier = Modifier
+Line 8107: 9 ->                                         .fillMaxWidth()
+Line 8108: 9 ->                                         .padding(vertical = 4.dp)
+Line 8109: 9 ->                                 )
+Line 8110: 8 ->                             }
+Line 8111: 8 -> 
+Line 8112: 8 ->                             Spacer(modifier = Modifier.height(8.dp))
+Line 8113: 8 -> 
+Line 8114: 8 ->                             
+Line 8115: 8 ->                             TextField(
+Line 8116: 8 ->                                 value = editedContentValue,
+Line 8117: 8 ->                                 onValueChange = { editedContentValue = it },
+Line 8118: 8 ->                                 placeholder = { Text(, style = MaterialTheme.typography.bodyLarge.copy(color = Color.LightGray)) },
+Line 8119: 8 ->                                 visualTransformation = MarkdownVisualTransformation(),
+Line 8120: 8 ->                                 colors = TextFieldDefaults.colors(
+Line 8121: 8 ->                                     focusedTextColor = ArtistInk,
+Line 8122: 8 ->                                     unfocusedTextColor = ArtistInk,
+Line 8123: 8 ->                                     focusedContainerColor = Color.Transparent,
+Line 8124: 8 ->                                     unfocusedContainerColor = Color.Transparent,
+Line 8125: 8 ->                                     disabledContainerColor = Color.Transparent,
+Line 8126: 8 ->                                     focusedIndicatorColor = Color.Transparent,
+Line 8127: 8 ->                                     unfocusedIndicatorColor = Color.Transparent
+Line 8128: 8 ->                                 ),
+Line 8129: 8 ->                                 textStyle = MaterialTheme.typography.bodyLarge.copy(
+Line 8130: 8 ->                                     color = ArtistInk,
+Line 8131: 8 ->                                     lineHeight = 22.sp
+Line 8132: 8 ->                                 ),
+Line 8133: 8 ->                                 modifier = Modifier.fillMaxWidth().weight(1f)
+Line 8134: 8 ->                             )
+Line 8135: 8 -> 
+Line 8136: 8 ->                             
+Line 8137: 8 ->                             Row(
+Line 8138: 8 ->                                 modifier = Modifier
+Line 8139: 8 ->                                     .fillMaxWidth()
+Line 8140: 8 ->                                     .padding(vertical = 4.dp)
+Line 8141: 8 ->                                     .background(Color(0xFFF7F5F0), RoundedCornerShape(12.dp))
+Line 8142: 8 ->                                     .border(1.dp, Color(0xFFE5E0D5), RoundedCornerShape(12.dp))
+Line 8143: 8 ->                                     .padding(6.dp),
+Line 8144: 8 ->                                 horizontalArrangement = Arrangement.SpaceEvenly,
+Line 8145: 8 ->                                 verticalAlignment = Alignment.CenterVertically
+Line 8146: 9 ->                             ) {
+Line 8147: 9 ->                                 
+Line 8148: 10 ->                                 IconButton(onClick = { editDocPickerLauncher.launch() }) {
+Line 8149: 11 ->                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+Line 8150: 11 ->                                         Icon(
+Line 8151: 11 ->                                             imageVector = Icons.Default.Image,
+Line 8152: 11 ->                                             contentDescription = ,
+Line 8153: 11 ->                                             tint = ArtistPlum,
+Line 8154: 11 ->                                             modifier = Modifier.size(24.dp)
+Line 8155: 11 ->                                         )
+Line 8156: 11 ->                                         Text(, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ArtistInk)
+Line 8157: 10 ->                                     }
+Line 8158: 9 ->                                 }
+Line 8159: 9 ->                                 
+Line 8160: 9 ->                                 
+Line 8161: 10 ->                                 IconButton(onClick = { showSketchPad = true }) {
+Line 8162: 11 ->                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+Line 8163: 11 ->                                         Icon(
+Line 8164: 11 ->                                             imageVector = Icons.Default.Palette,
+Line 8165: 11 ->                                             contentDescription = ,
+Line 8166: 11 ->                                             tint = ArtistPlum,
+Line 8167: 11 ->                                             modifier = Modifier.size(24.dp)
+Line 8168: 11 ->                                         )
+Line 8169: 11 ->                                         Text(, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ArtistInk)
+Line 8170: 10 ->                                     }
+Line 8171: 9 ->                                 }
+Line 8172: 9 ->                                 
+Line 8173: 9 ->                                 
+Line 8174: 9 ->                                 val hasMicPermission = androidx.core.content.ContextCompat.checkSelfPermission(
+Line 8175: 9 ->                                     context,
+Line 8176: 9 ->                                     android.Manifest.permission.RECORD_AUDIO
+Line 8177: 9 ->                                 ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+Line 8178: 9 -> 
+Line 8179: 9 ->                                 IconButton(
+Line 8180: 10 ->                                     onClick = {
+Line 8181: 11 ->                                         if (isRecording) {
+Line 8182: 12 ->                                             try {
+Line 8183: 12 ->                                                 recorderInstance?.stop()
+Line 8184: 12 ->                                                 recorderInstance?.release()
+Line 8185: 12 ->                                                 val sticker = NoteSticker(type = , uri = audioPathState)
+Line 8186: 12 ->                                                 updateEditExtraData(editAttachmentsList.value + sticker, editChecklistItems.value)
+Line 8187: 12 ->                                             } catch (e: Exception) {
+Line 8188: 12 ->                                                 e.printStackTrace()
+Line 8189: 11 ->                                             }
+Line 8190: 11 ->                                             recorderInstance = null
+Line 8191: 11 ->                                             isRecording = false
+Line 8192: 11 ->                                         } else {
+Line 8193: 12 ->                                             if (hasMicPermission) {
+Line 8194: 12 ->                                                 startAudioRecording()
+Line 8195: 12 ->                                             } else {
+Line 8196: 12 ->                                                 micPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+Line 8197: 11 ->                                             }
+Line 8198: 10 ->                                         }
+Line 8199: 9 ->                                     }
+Line 8200: 10 ->                                 ) {
+Line 8201: 11 ->                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+Line 8202: 11 ->                                         Icon(
+Line 8203: 11 ->                                             imageVector = if (isRecording) Icons.Default.Stop else Icons.Default.Mic,
+Line 8204: 11 ->                                             contentDescription = ,
+Line 8205: 11 ->                                             tint = if (isRecording) Color.Red else ArtistPlum,
+Line 8206: 11 ->                                             modifier = Modifier.size(24.dp)
+Line 8207: 11 ->                                         )
+Line 8208: 11 ->                                         Text(
+Line 8209: 11 ->                                             if (isRecording)  else ,
+Line 8210: 11 ->                                             fontSize = 9.sp,
+Line 8211: 11 ->                                             fontWeight = FontWeight.Bold,
+Line 8212: 11 ->                                             color = if (isRecording) Color.Red else ArtistInk
+Line 8213: 11 ->                                         )
+Line 8214: 10 ->                                     }
+Line 8215: 9 ->                                 }
+Line 8216: 9 ->                                 
+Line 8217: 9 ->                                 
+Line 8218: 10 ->                                 IconButton(onClick = { editDocPickerLauncher.launch() }) {
+Line 8219: 11 ->                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+Line 8220: 11 ->                                         Icon(
+Line 8221: 11 ->                                             imageVector = Icons.Default.AttachFile,
+Line 8222: 11 ->                                             contentDescription = ,
+Line 8223: 11 ->                                             tint = ArtistPlum,
+Line 8224: 11 ->                                             modifier = Modifier.size(24.dp)
+Line 8225: 11 ->                                         )
+Line 8226: 11 ->                                         Text(, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ArtistInk)
+Line 8227: 10 ->                                     }
+Line 8228: 9 ->                                 }
+Line 8229: 9 -> 
+Line 8230: 9 ->                                 
+Line 8231: 10 ->                                 IconButton(onClick = {
+Line 8232: 10 ->                                     val newItem = NoteCheckItem(text = )
+Line 8233: 10 ->                                     updateEditExtraData(editAttachmentsList.value, editChecklistItems.value + newItem)
+Line 8234: 10 ->                                 }) {
+Line 8235: 11 ->                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+Line 8236: 11 ->                                         Icon(
+Line 8237: 11 ->                                             imageVector = Icons.Default.CheckCircle,
+Line 8238: 11 ->                                             contentDescription = ,
+Line 8239: 11 ->                                             tint = ArtistPlum,
+Line 8240: 11 ->                                             modifier = Modifier.size(24.dp)
+Line 8241: 11 ->                                         )
+Line 8242: 11 ->                                         Text(, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ArtistInk)
+Line 8243: 10 ->                                     }
+Line 8244: 9 ->                                 }
+Line 8245: 8 ->                             }
+Line 8246: 7 ->                         }
+Line 8247: 6 ->                     }
+Line 8248: 6 -> 
+Line 8249: 6 ->                     
+Line 8250: 7 ->                     if (!editedContentValue.selection.collapsed) {
+Line 8251: 7 ->                         SelectionMarkdownToolbar(
+Line 8252: 7 ->                             value = editedContentValue,
+Line 8253: 8 ->                             onValueChange = {
+Line 8254: 8 ->                                 editedContentValue = it
+Line 8255: 8 ->                                 editedIsFormatted = true
+Line 8256: 7 ->                             },
+Line 8257: 7 ->                             modifier = Modifier
+Line 8258: 7 ->                                 .align(Alignment.BottomCenter)
+Line 8259: 7 ->                                 .padding(bottom = 16.dp)
+Line 8260: 7 ->                         )
+Line 8261: 6 ->                     }
+Line 8262: 5 ->                 }
+Line 8263: 5 ->                 } else {
+Line 8264: 5 ->                     
+Line 8265: 5 ->                     Column(
+Line 8266: 5 ->                         modifier = Modifier
+Line 8267: 5 ->                             .weight(1f)
+Line 8268: 5 ->                             .verticalScroll(rememberScrollState())
+Line 8269: 6 ->                     ) {
+Line 8270: 6 ->                         
+Line 8271: 6 ->                         Row(
+Line 8272: 6 ->                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+Line 8273: 6 ->                             horizontalArrangement = Arrangement.SpaceBetween,
+Line 8274: 6 ->                             verticalAlignment = Alignment.CenterVertically
+Line 8275: 7 ->                         ) {
+Line 8276: 7 ->                             Box(
+Line 8277: 7 ->                                 modifier = Modifier
+Line 8278: 7 ->                                     .clip(RoundedCornerShape(8.dp))
+Line 8279: 7 ->                                     .background(ArtistPlum.copy(alpha = 0.1f))
+Line 8280: 7 ->                                     .padding(horizontal = 8.dp, vertical = 4.dp)
+Line 8281: 8 ->                             ) {
+Line 8282: 8 ->                                 Text(
+Line 8283: 8 ->                                     text = All Notes,
+Line 8284: 8 ->                                     fontSize = 10.sp,
+Line 8285: 8 ->                                     fontWeight = FontWeight.Bold,
+Line 8286: 8 ->                                     color = ArtistPlum
+Line 8287: 8 ->                                 )
+Line 8288: 7 ->                             }
+Line 8289: 7 ->                             
+Line 8290: 7 ->                             Text(
+Line 8291: 7 ->                                 text = dateStr,
+Line 8292: 7 ->                                 style = MaterialTheme.typography.bodySmall.copy(
+Line 8293: 7 ->                                     color = ArtistSlate.copy(alpha = 0.5f),
+Line 8294: 7 ->                                     fontWeight = FontWeight.Medium
+Line 8295: 7 ->                                 )
+Line 8296: 7 ->                             )
+Line 8297: 7 -> 
+Line 8298: 8 ->                             if (note.isLocked) {
+Line 8299: 8 ->                                 Icon(
+Line 8300: 8 ->                                     Icons.Default.Lock,
+Line 8301: 8 ->                                     contentDescription = ,
+Line 8302: 8 ->                                     tint = ArtistPink,
+Line 8303: 8 ->                                     modifier = Modifier.size(16.dp)
+Line 8304: 8 ->                                 )
+Line 8305: 8 ->                             } else {
+Line 8306: 8 ->                                 Spacer(modifier = Modifier.width(16.dp))
+Line 8307: 7 ->                             }
+Line 8308: 6 ->                         }
+Line 8309: 6 -> 
+Line 8310: 6 ->                         Spacer(modifier = Modifier.height(14.dp))
+Line 8311: 6 -> 
+Line 8312: 6 ->                         
+Line 8313: 6 ->                         Text(
+Line 8314: 6 ->                             text = editedTitle,
+Line 8315: 6 ->                             style = MaterialTheme.typography.headlineMedium.copy(
+Line 8316: 6 ->                                 fontWeight = FontWeight.ExtraBold,
+Line 8317: 6 ->                                 color = ArtistInk
+Line 8318: 6 ->                             ),
+Line 8319: 6 ->                             modifier = Modifier.fillMaxWidth()
+Line 8320: 6 ->                         )
+Line 8321: 6 -> 
+Line 8322: 6 ->                         Spacer(modifier = Modifier.height(12.dp))
+Line 8323: 6 -> 
+Line 8324: 6 ->                         
+Line 8325: 6 ->                         val viewAttachments = remember(editedImageUris) { parseNoteExtraData(editedImageUris).attachments }
+Line 8326: 6 ->                         val viewChecklist = remember(editedImageUris) { parseNoteExtraData(editedImageUris).checklist }
+Line 8327: 6 -> 
+Line 8328: 7 ->                         if (viewAttachments.isNotEmpty()) {
+Line 8329: 7 ->                             NoteAttachmentsList(
+Line 8330: 7 ->                                 attachments = viewAttachments,
+Line 8331: 7 ->                                 isEditing = false,
+Line 8332: 7 ->                                 onDeleteSticker = {},
+Line 8333: 7 ->                                 modifier = Modifier
+Line 8334: 7 ->                                     .fillMaxWidth()
+Line 8335: 7 ->                                     .padding(vertical = 8.dp)
+Line 8336: 7 ->                             )
+Line 8337: 6 ->                         }
+Line 8338: 6 -> 
+Line 8339: 7 ->                         if (viewChecklist.isNotEmpty()) {
+Line 8340: 7 ->                             DockedChecklistComponent(
+Line 8341: 7 ->                                 checklist = viewChecklist,
+Line 8342: 7 ->                                 isEditing = false,
+Line 8343: 8 ->                                 onUpdateChecklist = { updatedList ->
+Line 8344: 8 ->                                     val updatedExtra = parseNoteExtraData(editedImageUris).copy(checklist = updatedList)
+Line 8345: 8 ->                                     editedImageUris = serializeNoteExtraData(updatedExtra)
+Line 8346: 8 ->                                     onSaveEdit(note.copy(imageUris = editedImageUris))
+Line 8347: 7 ->                                 },
+Line 8348: 7 ->                                 modifier = Modifier
+Line 8349: 7 ->                                     .fillMaxWidth()
+Line 8350: 7 ->                                     .padding(vertical = 4.dp)
+Line 8351: 7 ->                             )
+Line 8352: 6 ->                         }
+Line 8353: 6 -> 
+Line 8354: 6 ->                         Spacer(modifier = Modifier.height(12.dp))
+Line 8355: 6 -> 
+Line 8356: 7 ->                         if (note.isCode) {
+Line 8357: 7 ->                             val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+Line 8358: 7 ->                             Surface(
+Line 8359: 7 ->                                 modifier = Modifier
+Line 8360: 7 ->                                     .fillMaxWidth()
+Line 8361: 7 ->                                     .padding(vertical = 4.dp),
+Line 8362: 7 ->                                 color = Color(0xFF1E1E2E), 
+Line 8363: 7 ->                                 shape = RoundedCornerShape(12.dp),
+Line 8364: 7 ->                                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF313244))
+Line 8365: 8 ->                             ) {
+Line 8366: 9 ->                                 Column(modifier = Modifier.padding(12.dp)) {
+Line 8367: 9 ->                                     Row(
+Line 8368: 9 ->                                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+Line 8369: 9 ->                                         horizontalArrangement = Arrangement.SpaceBetween,
+Line 8370: 9 ->                                         verticalAlignment = Alignment.CenterVertically
+Line 8371: 10 ->                                     ) {
+Line 8372: 11 ->                                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+Line 8373: 11 ->                                             Icon(
+Line 8374: 11 ->                                                 Icons.Default.Code,
+Line 8375: 11 ->                                                 contentDescription = ,
+Line 8376: 11 ->                                                 tint = Color(0xFF89B4FA),
+Line 8377: 11 ->                                                 modifier = Modifier.size(16.dp)
+Line 8378: 11 ->                                             )
+Line 8379: 11 ->                                             Spacer(modifier = Modifier.width(6.dp))
+Line 8380: 11 ->                                             Text(
+Line 8381: 11 ->                                                 ,
+Line 8382: 11 ->                                                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+Line 8383: 11 ->                                                 fontSize = 11.sp,
+Line 8384: 11 ->                                                 fontWeight = FontWeight.Bold,
+Line 8385: 11 ->                                                 color = Color(0xFFB4BEFE)
+Line 8386: 11 ->                                             )
+Line 8387: 10 ->                                         }
+Line 8388: 10 ->                                         Button(
+Line 8389: 11 ->                                             onClick = {
+Line 8390: 11 ->                                                 clipboard.setText(androidx.compose.ui.text.AnnotatedString(editedContentValue.text))
+Line 8391: 11 ->                                                 android.widget.Toast.makeText(context, , android.widget.Toast.LENGTH_SHORT).show()
+Line 8392: 10 ->                                             },
+Line 8393: 10 ->                                             colors = ButtonDefaults.buttonColors(
+Line 8394: 10 ->                                                 containerColor = Color(0xFF313244),
+Line 8395: 10 ->                                                 contentColor = Color(0xFFCDD6F4)
+Line 8396: 10 ->                                             ),
+Line 8397: 10 ->                                             shape = RoundedCornerShape(8.dp),
+Line 8398: 10 ->                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+Line 8399: 10 ->                                             modifier = Modifier.height(28.dp)
+Line 8400: 11 ->                                         ) {
+Line 8401: 11 ->                                             Icon(Icons.Default.ContentCopy, contentDescription = , tint = Color(0xFFCDD6F4), modifier = Modifier.size(12.dp))
+Line 8402: 11 ->                                             Spacer(modifier = Modifier.width(4.dp))
+Line 8403: 11 ->                                             Text(, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+Line 8404: 10 ->                                         }
+Line 8405: 9 ->                                     }
+Line 8406: 9 ->                                     
+Line 8407: 9 ->                                     Box(
+Line 8408: 9 ->                                         modifier = Modifier
+Line 8409: 9 ->                                             .fillMaxWidth()
+Line 8410: 9 ->                                             .horizontalScroll(rememberScrollState())
+Line 8411: 10 ->                                     ) {
+Line 8412: 10 ->                                         Text(
+Line 8413: 10 ->                                             text = editedContentValue.text,
+Line 8414: 10 ->                                             fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+Line 8415: 10 ->                                             fontSize = 12.sp,
+Line 8416: 10 ->                                             lineHeight = 18.sp,
+Line 8417: 10 ->                                             color = Color(0xFFA6E3A1), 
+Line 8418: 10 ->                                             modifier = Modifier.fillMaxWidth()
+Line 8419: 10 ->                                         )
+Line 8420: 9 ->                                     }
+Line 8421: 8 ->                                 }
+Line 8422: 7 ->                             }
+Line 8423: 6 ->                         }
+Line 8424: 6 -> 
+Line 8425: 6 ->                         
+Line 8426: 7 ->                         val chunks = remember(editedContentValue.text) {
+Line 8427: 7 ->                             editedContentValue.text.split()
+Line 8428: 6 ->                         }
+Line 8429: 6 -> 
+Line 8430: 7 ->                         if (!note.isCode) {
+Line 8431: 7 -> 
+Line 8432: 8 ->                         if (chunks.any { it.trim().startsWith() || it.trim().startsWith() }) {
+Line 8433: 8 ->                             Row(
+Line 8434: 8 ->                                 modifier = Modifier
+Line 8435: 8 ->                                     .fillMaxWidth()
+Line 8436: 8 ->                                     .clip(RoundedCornerShape(8.dp))
+Line 8437: 8 ->                                     .background(Color(0xFFFBF9F4))
+Line 8438: 8 ->                                     .padding(horizontal = 8.dp, vertical = 6.dp),
+Line 8439: 8 ->                                 horizontalArrangement = Arrangement.SpaceBetween,
+Line 8440: 8 ->                                 verticalAlignment = Alignment.CenterVertically
+Line 8441: 9 ->                             ) {
+Line 8442: 9 ->                                 Text(, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = ArtistPlum)
+Line 8443: 9 ->                                 Box(
+Line 8444: 9 ->                                     modifier = Modifier
+Line 8445: 9 ->                                         .clip(RoundedCornerShape(6.dp))
+Line 8446: 9 ->                                         .background(ArtistPlum.copy(alpha = 0.1f))
+Line 8447: 10 ->                                         .clickable {
+Line 8448: 10 ->                                             val nonChecked = chunks.filter { !it.trim().startsWith() }
+Line 8449: 10 ->                                             val checked = chunks.filter { it.trim().startsWith() }
+Line 8450: 10 ->                                             val sortedContent = (nonChecked + checked).joinToString()
+Line 8451: 10 ->                                             editedContentValue = TextFieldValue(sortedContent)
+Line 8452: 10 ->                                             onSaveEdit(note.copy(content = sortedContent))
+Line 8453: 9 ->                                         }
+Line 8454: 9 ->                                         .padding(horizontal = 8.dp, vertical = 4.dp)
+Line 8455: 10 ->                                 ) {
+Line 8456: 10 ->                                     Text(, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = ArtistPlum)
+Line 8457: 9 ->                                 }
+Line 8458: 8 ->                             }
+Line 8459: 8 ->                             Spacer(modifier = Modifier.height(8.dp))
+Line 8460: 7 ->                         }
+Line 8461: 7 -> 
+Line 8462: 7 ->                         Column(
+Line 8463: 7 ->                             modifier = Modifier.fillMaxWidth(),
+Line 8464: 7 ->                             verticalArrangement = Arrangement.spacedBy(4.dp)
+Line 8465: 8 ->                         ) {
+Line 8466: 9 ->                             chunks.forEachIndexed { idx, line ->
+Line 8467: 9 ->                                 val trimmed = line.trim()
+Line 8468: 10 ->                                 if (trimmed.startsWith() || trimmed.startsWith()) {
+Line 8469: 10 ->                                     val isChecked = trimmed.startsWith()
+Line 8470: 10 ->                                     val taskText = if (isChecked) trimmed.substring(3).trim() else trimmed.substring(3).trim()
+Line 8471: 10 ->                                     
+Line 8472: 10 ->                                     Row(
+Line 8473: 10 ->                                         verticalAlignment = Alignment.CenterVertically,
+Line 8474: 10 ->                                         modifier = Modifier
+Line 8475: 10 ->                                             .fillMaxWidth()
+Line 8476: 11 ->                                             .clickable {
+Line 8477: 11 ->                                                 val prefix = if (isChecked)  else 
+Line 8478: 11 ->                                                 val updatedLines = chunks.toMutableList()
+Line 8479: 11 ->                                                 updatedLines[idx] = 
+Line 8480: 11 ->                                                 val finalContent = updatedLines.joinToString()
+Line 8481: 11 ->                                                 
+Line 8482: 11 ->                                                 editedContentValue = TextFieldValue(finalContent)
+Line 8483: 11 ->                                                 onSaveEdit(note.copy(content = finalContent))
+Line 8484: 10 ->                                             }
+Line 8485: 10 ->                                             .padding(vertical = 4.dp)
+Line 8486: 11 ->                                     ) {
+Line 8487: 12 ->                                         if (isChecked) {
+Line 8488: 12 ->                                             Box(
+Line 8489: 12 ->                                                 contentAlignment = Alignment.Center,
+Line 8490: 12 ->                                                 modifier = Modifier
+Line 8491: 12 ->                                                     .size(20.dp)
+Line 8492: 12 ->                                                     .background(ArtistPlum, CircleShape)
+Line 8493: 13 ->                                             ) {
+Line 8494: 13 ->                                                 Icon(
+Line 8495: 13 ->                                                     Icons.Default.Check,
+Line 8496: 13 ->                                                     contentDescription = ,
+Line 8497: 13 ->                                                     tint = Color.White,
+Line 8498: 13 ->                                                     modifier = Modifier.size(12.dp)
+Line 8499: 13 ->                                                 )
+Line 8500: 12 ->                                             }
+Line 8501: 12 ->                                         } else {
+Line 8502: 12 ->                                             Box(
+Line 8503: 12 ->                                                 modifier = Modifier
+Line 8504: 12 ->                                                     .size(20.dp)
+Line 8505: 12 ->                                                     .border(2.dp, ArtistPlum.copy(alpha = 0.6f), CircleShape)
+Line 8506: 12 ->                                             )
+Line 8507: 11 ->                                         }
+Line 8508: 11 ->                                         
+Line 8509: 11 ->                                         Spacer(modifier = Modifier.width(10.dp))
+Line 8510: 11 ->                                         
+Line 8511: 11 ->                                         Text(
+Line 8512: 11 ->                                             text = taskText,
+Line 8513: 11 ->                                             fontSize = 15.sp,
+Line 8514: 11 ->                                             style = MaterialTheme.typography.bodyLarge.copy(
+Line 8515: 11 ->                                                 textDecoration = if (isChecked) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
+Line 8516: 11 ->                                                 color = if (isChecked) ArtistSlate.copy(alpha = 0.6f) else ArtistInk
+Line 8517: 11 ->                                             )
+Line 8518: 11 ->                                         )
+Line 8519: 10 ->                                     }
+Line 8520: 10 ->                                 } else {
+Line 8521: 11 ->                                     if (line.isNotEmpty()) {
+Line 8522: 11 ->                                         
+Line 8523: 11 ->                                         val sketchUri = if (trimmed.startsWith("sketch:
+Line 8524: 11 ->                                                         else if (trimmed.contains("[sketch](sketch:
+Line 8525: 11 ->                                                             val startIdx = trimmed.indexOf("sketch:
+Line 8526: 11 ->                                                             val endIdx = trimmed.indexOf(, startIdx)
+Line 8527: 11 ->                                                             if (endIdx != -1) trimmed.substring(startIdx, endIdx) else 
+Line 8528: 10 ->                                                         } else if (trimmed.contains("![sketch](sketch:
+Line 8529: 10 ->                                                             val startIdx = trimmed.indexOf("sketch:
+Line 8530: 10 ->                                                             val endIdx = trimmed.indexOf(, startIdx)
+Line 8531: 10 ->                                                             if (endIdx != -1) trimmed.substring(startIdx, endIdx) else 
+Line 8532: 9 ->                                                         } else 
+Line 8533: 9 ->                                                         
+Line 8534: 10 ->                                         val imageUri = if (trimmed.contains() || trimmed.contains()) {
+Line 8535: 10 ->                                                             val startIdx = trimmed.indexOf() + 2
+Line 8536: 10 ->                                                             val endIdx = trimmed.indexOf(, startIdx)
+Line 8537: 10 ->                                                             if (endIdx != -1) trimmed.substring(startIdx, endIdx) else 
+Line 8538: 9 ->                                                        } else if (trimmed.startsWith() && (trimmed.endsWith() || trimmed.endsWith() || trimmed.endsWith() || trimmed.endsWith() || trimmed.contains() || trimmed.contains("content:
+Line 8539: 9 ->                                                             trimmed
+Line 8540: 8 ->                                                        } else 
+Line 8541: 8 ->                                                        
+Line 8542: 9 ->                                         val audioUri = if (trimmed.contains() || trimmed.contains()) {
+Line 8543: 9 ->                                                             val startIdx = trimmed.indexOf() + 2
+Line 8544: 9 ->                                                             val endIdx = trimmed.indexOf(, startIdx)
+Line 8545: 9 ->                                                             if (endIdx != -1) trimmed.substring(startIdx, endIdx) else 
+Line 8546: 9 ->                                                        } else if (trimmed.startsWith() && (trimmed.endsWith() || trimmed.contains())) {
+Line 8547: 9 ->                                                             trimmed
+Line 8548: 8 ->                                                        } else 
+Line 8549: 8 -> 
+Line 8550: 9 ->                                         if (sketchUri.isNotEmpty()) {
+Line 8551: 9 ->                                             SketchViewer(
+Line 8552: 9 ->                                                 sketchStr = sketchUri,
+Line 8553: 9 ->                                                 modifier = Modifier
+Line 8554: 9 ->                                                     .fillMaxWidth()
+Line 8555: 9 ->                                                     .height(180.dp)
+Line 8556: 9 ->                                                     .clip(RoundedCornerShape(12.dp))
+Line 8557: 9 ->                                                     .background(Color(0xFFFFFDFC))
+Line 8558: 9 ->                                                     .border(1.dp, Color(0xFFF2EFE9), RoundedCornerShape(12.dp))
+Line 8559: 9 ->                                             )
+Line 8560: 9 ->                                         } else if (imageUri.isNotEmpty()) {
+Line 8561: 9 ->                                             var imgCropMode by remember { mutableStateOf<androidx.compose.ui.layout.ContentScale>(androidx.compose.ui.layout.ContentScale.Fit) }
+Line 8562: 9 ->                                             var cropText by remember { mutableStateOf() }
+Line 8563: 9 ->                                             
+Line 8564: 9 ->                                             Card(
+Line 8565: 9 ->                                                 shape = RoundedCornerShape(12.dp),
+Line 8566: 9 ->                                                 colors = CardDefaults.cardColors(containerColor = Color.White),
+Line 8567: 9 ->                                                 modifier = Modifier
+Line 8568: 9 ->                                                     .fillMaxWidth()
+Line 8569: 9 ->                                                     .wrapContentHeight()
+Line 8570: 9 ->                                                     .padding(vertical = 4.dp)
+Line 8571: 10 ->                                                     .clickable {
+Line 8572: 11 ->                                                         if (imgCropMode == androidx.compose.ui.layout.ContentScale.Fit) {
+Line 8573: 11 ->                                                             imgCropMode = androidx.compose.ui.layout.ContentScale.Crop
+Line 8574: 11 ->                                                             cropText = 
+Line 8575: 11 ->                                                         } else {
+Line 8576: 11 ->                                                             imgCropMode = androidx.compose.ui.layout.ContentScale.Fit
+Line 8577: 11 ->                                                             cropText = 
+Line 8578: 10 ->                                                         }
+Line 8579: 9 ->                                                     }
+Line 8580: 10 ->                                             ) {
+Line 8581: 11 ->                                                 Box(contentAlignment = Alignment.BottomEnd) {
+Line 8582: 11 ->                                                     coil.compose.AsyncImage(
+Line 8583: 11 ->                                                         model = imageUri.trim(),
+Line 8584: 11 ->                                                         contentDescription = ,
+Line 8585: 11 ->                                                         contentScale = imgCropMode,
+Line 8586: 11 ->                                                         modifier = Modifier
+Line 8587: 11 ->                                                             .fillMaxWidth()
+Line 8588: 11 ->                                                             .wrapContentHeight()
+Line 8589: 11 ->                                                             .background(Color(0xFFFBF9F4))
+Line 8590: 11 ->                                                             .padding(4.dp)
+Line 8591: 11 ->                                                     )
+Line 8592: 11 ->                                                     
+Line 8593: 11 ->                                                     Surface(
+Line 8594: 11 ->                                                         shape = RoundedCornerShape(topStart = 8.dp, bottomEnd = 12.dp),
+Line 8595: 11 ->                                                         color = Color.Black.copy(alpha = 0.6f)
+Line 8596: 12 ->                                                     ) {
+Line 8597: 12 ->                                                         Row(
+Line 8598: 12 ->                                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+Line 8599: 12 ->                                                             verticalAlignment = Alignment.CenterVertically
+Line 8600: 13 ->                                                         ) {
+Line 8601: 13 ->                                                             Text(
+Line 8602: 13 ->                                                                 text = ,
+Line 8603: 13 ->                                                                 color = Color.White,
+Line 8604: 13 ->                                                                 fontSize = 9.sp,
+Line 8605: 13 ->                                                                 fontWeight = FontWeight.Bold
+Line 8606: 13 ->                                                             )
+Line 8607: 12 ->                                                         }
+Line 8608: 11 ->                                                     }
+Line 8609: 10 ->                                                 }
+Line 8610: 9 ->                                             }
+Line 8611: 9 ->                                         } else if (audioUri.isNotEmpty()) {
+Line 8612: 9 ->                                             var inlineIsPlaying by remember { mutableStateOf(false) }
+Line 8613: 9 ->                                             var inlineMediaPlayer by remember { mutableStateOf<android.media.MediaPlayer?>(null) }
+Line 8614: 9 ->                                             
+Line 8615: 10 ->                                             DisposableEffect(audioUri) {
+Line 8616: 11 ->                                                 onDispose {
+Line 8617: 11 ->                                                     inlineMediaPlayer?.release()
+Line 8618: 10 ->                                                 }
+Line 8619: 9 ->                                             }
+Line 8620: 9 ->                                             
+Line 8621: 9 ->                                             Surface(
+Line 8622: 9 ->                                                 shape = RoundedCornerShape(16.dp),
+Line 8623: 9 ->                                                 color = Color(0xFFEDF5F1),
+Line 8624: 9 ->                                                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFCCDCD3)),
+Line 8625: 9 ->                                                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+Line 8626: 10 ->                                             ) {
+Line 8627: 10 ->                                                 Row(
+Line 8628: 10 ->                                                     modifier = Modifier.padding(10.dp),
+Line 8629: 10 ->                                                     verticalAlignment = Alignment.CenterVertically
+Line 8630: 11 ->                                                 ) {
+Line 8631: 11 ->                                                     IconButton(
+Line 8632: 12 ->                                                         onClick = {
+Line 8633: 13 ->                                                             try {
+Line 8634: 14 ->                                                                 if (inlineIsPlaying) {
+Line 8635: 14 ->                                                                     inlineMediaPlayer?.pause()
+Line 8636: 14 ->                                                                     inlineIsPlaying = false
+Line 8637: 14 ->                                                                 } else {
+Line 8638: 15 ->                                                                     if (inlineMediaPlayer == null) {
+Line 8639: 15 ->                                                                         val mp = android.media.MediaPlayer()
+Line 8640: 15 ->                                                                         mp.setDataSource(audioUri)
+Line 8641: 15 ->                                                                         mp.prepare()
+Line 8642: 16 ->                                                                         mp.setOnCompletionListener {
+Line 8643: 16 ->                                                                             inlineIsPlaying = false
+Line 8644: 15 ->                                                                         }
+Line 8645: 15 ->                                                                         inlineMediaPlayer = mp
+Line 8646: 14 ->                                                                     }
+Line 8647: 14 ->                                                                     inlineMediaPlayer?.start()
+Line 8648: 14 ->                                                                     inlineIsPlaying = true
+Line 8649: 13 ->                                                                 }
+Line 8650: 13 ->                                                             } catch (e: Exception) {
+Line 8651: 13 ->                                                                 e.printStackTrace()
+Line 8652: 12 ->                                                             }
+Line 8653: 11 ->                                                         },
+Line 8654: 11 ->                                                         modifier = Modifier
+Line 8655: 11 ->                                                             .size(32.dp)
+Line 8656: 11 ->                                                             .clip(CircleShape)
+Line 8657: 11 ->                                                             .background(Color(0xFF2E7D32))
+Line 8658: 12 ->                                                     ) {
+Line 8659: 12 ->                                                         Icon(
+Line 8660: 12 ->                                                             imageVector = if (inlineIsPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+Line 8661: 12 ->                                                             contentDescription = ,
+Line 8662: 12 ->                                                             tint = Color.White,
+Line 8663: 12 ->                                                             modifier = Modifier.size(16.dp)
+Line 8664: 12 ->                                                         )
+Line 8665: 11 ->                                                     }
+Line 8666: 11 ->                                                     Spacer(modifier = Modifier.width(10.dp))
+Line 8667: 11 ->                                                     Text(
+Line 8668: 11 ->                                                         text = /,
+Line 8669: 11 ->                                                         fontSize = 12.sp,
+Line 8670: 11 ->                                                         fontWeight = FontWeight.Bold,
+Line 8671: 11 ->                                                         color = Color(0xFF1B5E20)
+Line 8672: 11 ->                                                     )
+Line 8673: 10 ->                                                 }
+Line 8674: 9 ->                                             }
+Line 8675: 9 ->                                         } else {
+Line 8676: 9 ->                                             Text(
+Line 8677: 10 ->                                                 text = if (line.trim().startsWith() && line.trim().endsWith()) {
+Line 8678: 10 ->                                                     
+Line 8679: 10 ->                                                     if (line.contains()) parseNoteMarkup() else parseNoteMarkup(line.trim().split().filter { it.isNotBlank() }.joinToString())
+Line 8680: 10 ->                                                 } else if (line.trim().startsWith()) {
+Line 8681: 10 ->                                                     parseNoteMarkup( + line.trim().removePrefix().trim() + )
+Line 8682: 10 ->                                                 } else {
+Line 8683: 10 ->                                                     parseNoteMarkup(line)
+Line 8684: 9 ->                                                 },
+Line 8685: 9 ->                                                 style = MaterialTheme.typography.bodyLarge.copy(
+Line 8686: 9 ->                                                     color = if (line.trim().startsWith()) ArtistSlate else ArtistInk,
+Line 8687: 9 ->                                                     lineHeight = 22.sp,
+Line 8688: 9 ->                                                     fontStyle = if (line.trim().startsWith()) androidx.compose.ui.text.font.FontStyle.Italic else null
+Line 8689: 9 ->                                                 ),
+Line 8690: 9 ->                                                 modifier = Modifier.fillMaxWidth()
+Line 8691: 9 ->                                             )
+Line 8692: 8 ->                                         }
+Line 8693: 8 ->                                     } else {
+Line 8694: 8 ->                                         Spacer(modifier = Modifier.height(4.dp))
+Line 8695: 7 ->                                     }
+Line 8696: 6 ->                                 }
+Line 8697: 5 ->                             }
+Line 8698: 4 ->                         }
+Line 8699: 3 ->                     }
+Line 8700: 2 ->                 }
+Line 8701: 1 ->             }
+Line 8702: 0 ->         }
+Line 8703: 0 -> 
+Line 8704: 1 ->     if (showSketchPad) {
+Line 8705: 1 ->         SketchPadDialog(
+Line 8706: 1 ->             onDismiss = { showSketchPad = false },
+Line 8707: 2 ->             onSave = { sketchBase64 ->
+Line 8708: 2 ->                 editedImageUris = sketchBase64
+Line 8709: 2 ->                 showSketchPad = false
+Line 8710: 1 ->             }
+Line 8711: 1 ->         )
+Line 8712: 0 ->     }
+Line 8713: -1 -> }
+Line 8714: -1 -> 

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="180dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:previewLayout="@layout/cozy_alofz_calendar_widget"
+    android:previewImage="@drawable/ic_widget_calendar_preview"
+    android:description="@string/widget_calendar_desc"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/cozy_alofz_calendar_widget"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen">
+</appwidget-provider>

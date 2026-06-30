@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Abstract Geometric Diamond Array -->
+    <path
+        android:pathData="M 54 20 L 76 42 L 54 64 L 32 42 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startY="20"
+                android:endY="64"
+                android:startX="54"
+                android:endX="54"
+                android:type="linear">
+                <item android:offset="0" android:color="#C4B5FD"/>
+                <item android:offset="1" android:color="#7C3AED"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    
+    <path
+        android:pathData="M 54 44 L 84 74 L 54 104 L 24 74 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startY="44"
+                android:endY="104"
+                android:startX="24"
+                android:endX="84"
+                android:type="linear">
+                <item android:offset="0" android:color="#A78BFA"/>
+                <item android:offset="1" android:color="#4C1D95"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Center Floating Sphere -->
+    <path
+        android:pathData="M 54 46 C 60 46 65 51 65 57 C 65 63 60 68 54 68 C 48 68 43 63 43 57 C 43 51 48 46 54 46 Z"
+        android:fillColor="#FCD34D" />
+
+</vector>

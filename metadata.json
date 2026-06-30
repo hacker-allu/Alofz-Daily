@@ -1,0 +1,6 @@
+{
+  "name": "Alofz Daily",
+  "description": "A cute, animated productivity companion incorporating task tracking, a cute customized calendar, notes with mood colors, and interactive money management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alofz Ecosystem</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f8f9fc;
+            --sidebar-bg: #ffffff;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --primary: #6366f1; /* Indigo */
+            --primary-light: #eef2ff;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --border: #e5e7eb;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius-md: 12px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+        }
+
+        .dark-mode {
+            --bg-color: #0f172a;
+            --sidebar-bg: #1e293b;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary-light: #312e81;
+            --success-light: #064e3b;
+            --border: #334155;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+        }
+
+        body, .sidebar, .widget, .notes-card, .list-card, .task-item, .header {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .user-profile {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem;
+            background: var(--bg-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 3rem;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            width: 300px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-bar i { margin-right: 8px; }
+        .search-bar input {
+            border: none;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            color: var(--text-main);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            color: var(--text-main);
+            border-color: #d1d5db;
+        }
+
+        .create-btn {
+            background: #111827;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            font-size: 0.9rem;
+        }
+
+        .create-btn:hover { background: #374151; }
+
+        /* Dashboard View */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+        }
+
+        .greeting h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .greeting p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        
+        .good-text {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .score-card {
+            background: var(--card-bg);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .score-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .score-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--success);
+            line-height: 1;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .score-diff {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--success);
+            margin-bottom: 4px;
+        }
+
+        .score-chart {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 4px solid var(--success-light);
+            border-top-color: var(--success);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--success);
+            font-size: 1.2rem;
+        }
+
+        /* Widgets Grid */
+        .widgets-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .widget {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .widget:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .widget-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .badge-blue { background: #e0f2fe; color: #0284c7; }
+        .badge-purple { background: #f3e8ff; color: #9333ea; }
+        .badge-orange { background: #ffedd5; color: #ea580c; }
+        .badge-green { background: var(--success-light); color: var(--success); }
+
+        .widget-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .widget-value {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        /* Specific Widgets Styling */
+        .deep-work-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 30px;
+            margin-top: 1rem;
+        }
+        .dw-bar {
+            flex: 1;
+            background: var(--primary);
+            border-radius: 4px 4px 0 0;
+            opacity: 0.4;
+        }
+        .dw-bar:nth-child(4) { opacity: 0.7; }
+        .dw-bar:nth-child(5) { opacity: 1; height: 100% !important; }
+
+        .habit-checks {
+            display: flex;
+            gap: 8px;
+            margin-top: 1rem;
+        }
+        .habit-check {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--success);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+        .habit-check.empty {
+            background: var(--bg-color);
+            border: 2px dashed #9ca3af;
+            color: transparent;
+        }
+
+        /* Lists Grid */
+        .lists-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .list-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+
+        .list-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .task-item:last-child { border-bottom: none; }
+        
+        .task-item:hover .task-check {
+            border-color: var(--primary);
+        }
+
+        .task-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: transparent;
+            transition: all 0.2s;
+        }
+        .task-item.completed .task-check {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+        .task-item.completed {
+            opacity: 0.5;
+        }
+
+        .task-content { flex: 1; }
+        .task-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 2px; }
+        .task-item.completed .task-name { text-decoration: line-through; }
+        .task-meta { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Notes Section */
+        .notes-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            display: none; /* hidden by default, toggled via sidebar */
+            height: calc(100vh - 150px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #view-notes { display: none; } /* Master container */
+
+        .notes-textarea {
+            flex: 1;
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            font-size: 1.05rem;
+            resize: none;
+            outline: none;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+        .notes-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* Loading */
+        #loading {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary);
+            z-index: 100;
+        }
+
+        /* Modal CSS */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            animation: modalFadeIn 0.2s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--card-bg);
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+        }
+        .btn {
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 0.9rem;
+        }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: var(--text-main);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            margin-right: auto;
+        }
+        .action-btns {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .task-item:hover .action-btns {
+            opacity: 1;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+        }
+        .action-btn:hover {
+            color: var(--primary);
+        }
+        .action-btn.delete:hover {
+            color: var(--danger);
+        }
+        .section-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">A</div>
+            Alofz
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Workspace</div>
+            <a class="nav-item active" onclick="switchTab('dashboard', this)">
+                <i class="fa-solid fa-layer-group"></i> Dashboard
+            </a>
+            <a class="nav-item" onclick="switchTab('tasks', this)">
+                <i class="fa-solid fa-circle-check"></i> Tasks
+                <span class="nav-badge" id="nav-tasks-count">0</span>
+            </a>
+            <a class="nav-item" onclick="switchTab('habits', this)">
+                <i class="fa-solid fa-fire"></i> Habits
+            </a>
+            <a class="nav-item" onclick="switchTab('calendar', this)">
+                <i class="fa-solid fa-calendar-days"></i> Calendar
+            </a>
+            <a class="nav-item" onclick="switchTab('ledger', this)">
+                <i class="fa-solid fa-wallet"></i> Ledger
+            </a>
+            <a class="nav-item" onclick="switchTab('notes', this)">
+                <i class="fa-solid fa-pen-nib"></i> Notes
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-title">Intelligence</div>
+            <a class="nav-item" onclick="switchTab('ai', this)">
+                <i class="fa-solid fa-brain"></i> AI Assistant
+            </a>
+            <a class="nav-item">
+                <i class="fa-solid fa-chart-pie"></i> Analytics
+            </a>
+        </div>
+
+        <div class="user-profile">
+            <div class="avatar">
+                <i class="fa-solid fa-user" style="color:var(--text-muted)"></i>
+            </div>
+            <div class="user-info">
+                <div class="user-name">User</div>
+                <div class="user-role">Pro Member</div>
+            </div>
+            <i class="fa-solid fa-gear" style="color:var(--text-muted)"></i>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div id="loading"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="global-search" oninput="handleSearch()" placeholder="Press ⌘K to search commands, tasks...">
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleTheme()" id="theme-btn"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </div>
+
+        <!-- Main Dashboard View -->
+        <div id="view-dashboard">
+            <div class="page-header">
+                <div class="greeting">
+                    <h1>Good Morning 👋</h1>
+                    <p>Your productivity score is looking <span class="good-text">excellent</span> today.</p>
+                </div>
+                <div class="score-card">
+                    <div class="score-info">
+                        <span class="score-label">ALOFS SCORE</span>
+                        <div class="score-value" id="alofs-score-val">
+                            - 
+                        </div>
+                    </div>
+                    <div class="score-chart"><i class="fa-solid fa-bolt"></i></div>
+                </div>
+            </div>
+
+            <!-- Widgets -->
+            <div class="widgets-grid">
+                <!-- Active Tasks -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-icon" style="background:#e0f2fe; color:#0284c7"><i class="fa-solid fa-list-check"></i></div>
+                        <span class="badge badge-blue">Today</span>
+                    </div>
+                    <div class="widget-title">Active Tasks</div>
+                    <div class="widget-value" id="active-tasks-val">- / - done</div>
+                </div>
+
+
+                <!-- Habit Completion -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-icon" style="background:#ffedd5; color:#ea580c"><i class="fa-solid fa-fire"></i></div>
+                        <span class="badge badge-orange"><i class="fa-solid fa-bolt"></i> 14 Day Streak</span>
+                    </div>
+                    <div class="widget-title">Habit Completion</div>
+                    <div class="widget-value" id="habit-comp-val">-%</div>
+                    <div class="habit-checks" style="opacity: 0.2">
+                        <div class="habit-check"><i class="fa-solid fa-check"></i></div>
+                        <div class="habit-check"><i class="fa-solid fa-check"></i></div>
+                        <div class="habit-check"><i class="fa-solid fa-check"></i></div>
+                        <div class="habit-check"><i class="fa-solid fa-check"></i></div>
+                        <div class="habit-check empty"><i class="fa-solid fa-check"></i></div>
+                    </div>
+                </div>
+
+                <!-- Total Savings -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div class="widget-icon" style="background:var(--success-light); color:var(--success)"><i class="fa-solid fa-wallet"></i></div>
+                        <span class="badge badge-green">Total Balance</span>
+                    </div>
+                    <div class="widget-title">Total Savings</div>
+                    <div class="widget-value" id="total-balance-val">$-</div>
+                    <div style="font-size:0.85rem; color:var(--success); font-weight:500; margin-top:1rem; display:flex; align-items:center; gap:6px;">
+                        <i class="fa-solid fa-arrow-up"></i> Active <span style="color:var(--text-muted);font-weight:400">balance</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lists -->
+            <div class="lists-grid">
+                <div class="list-card">
+                    <div class="section-header-row">
+                        <h3 class="list-title">Urgent Tasks</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('task')"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <div id="urgent-tasks-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <div class="list-card">
+                    <div class="section-header-row">
+                        <h3 class="list-title">Recent Transactions</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('ledger')"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <div id="recent-tx-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <div class="list-card" style="grid-column: 1 / -1;">
+                    <div class="section-header-row">
+                        <h3 class="list-title">Upcoming Events</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('event')"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <div id="events-list" style="display:flex; gap:12px; overflow-x:auto; padding-bottom:10px;">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes View -->
+        <div id="view-notes" class="notes-card" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem;">
+                <h2>My Notes</h2>
+                <button class="btn btn-primary" onclick="openModal('note')"><i class="fa-solid fa-plus"></i> New Note</button>
+            </div>
+            <div id="notes-list" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px;">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- All Tasks View -->
+        <div id="view-tasks" class="notes-card" style="display:none;">
+            <h3 class="list-title"><i class="fa-solid fa-circle-check" style="color:var(--primary); margin-right:8px;"></i> All Tasks</h3>
+            <div id="all-tasks-list" style="overflow-y:auto; flex:1; padding-right:10px;">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Habits View -->
+        <div id="view-habits" class="notes-card" style="display:none;">
+            <h3 class="list-title"><i class="fa-solid fa-fire" style="color:#ea580c; margin-right:8px;"></i> Habits</h3>
+            <div id="habits-list" style="overflow-y:auto; flex:1; padding-right:10px;">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Calendar View -->
+        <div id="view-calendar" class="notes-card" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem;">
+                <h3 class="list-title" style="margin-bottom:0;"><i class="fa-solid fa-calendar-days" style="color:var(--primary); margin-right:8px;"></i> Calendar</h3>
+                <button class="btn btn-primary" onclick="openModal('event')"><i class="fa-solid fa-plus"></i> Add Event</button>
+            </div>
+            <div id="calendar-list" style="overflow-y:auto; flex:1; padding-right:10px;">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Ledger View -->
+        <div id="view-ledger" class="notes-card" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem;">
+                <h3 class="list-title" style="margin-bottom:0;"><i class="fa-solid fa-wallet" style="color:var(--success); margin-right:8px;"></i> Ledger History</h3>
+                <button class="btn btn-primary" onclick="openModal('ledger')"><i class="fa-solid fa-plus"></i> Add Transaction</button>
+            </div>
+            <div id="ledger-list" style="overflow-y:auto; flex:1; padding-right:10px;">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- AI Assistant View -->
+        <div id="view-ai" class="notes-card" style="display:none; flex-direction:column; height: calc(100vh - 120px);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem;">
+                <h3 class="list-title" style="margin-bottom:0;"><i class="fa-solid fa-brain" style="color:var(--primary); margin-right:8px;"></i> AI Assistant</h3>
+            </div>
+            
+            <div id="ai-chat-history" style="flex:1; overflow-y:auto; padding: 10px; display:flex; flex-direction:column; gap:16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-color); margin-bottom: 1rem;">
+                <!-- Chat messages -->
+                <div style="align-self: flex-start; background: var(--card-bg); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); max-width: 80%;">
+                    <div style="font-weight: 600; margin-bottom: 4px; color: var(--primary);"><i class="fa-solid fa-robot"></i> Alofz AI</div>
+                    <div style="color: var(--text-main);">Hello! I'm your productivity assistant. I can help you organize tasks, manage finances, or summarize your day. How can I help you today?</div>
+                </div>
+            </div>
+            
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="ai-query-input" class="form-control" placeholder="Ask about your tasks, ledger, or habits..." style="flex:1;" onkeypress="if(event.key === 'Enter') askAi()">
+                <button class="btn btn-primary" onclick="askAi()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modals -->
+    <div id="crud-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title" class="modal-title">Add Item</h3>
+                <button class="close-modal" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="modal-body">
+                <!-- Injected via JS -->
+            </div>
+            <div class="modal-actions">
+                <button id="modal-delete-btn" class="btn btn-danger" style="display:none;" onclick="deleteItem()">Delete</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveItem()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DB_URL = "https://alofz-daily-default-rtdb.firebaseio.com/aloofallu123_gmail_com.json";
+        const PATCH_URL = "https://alofz-daily-default-rtdb.firebaseio.com/aloofallu123_gmail_com";
+
+        let appData = { tasks: [], ledger: [], notes: [], events: [] };
+        let activeModalType = null;
+        let editingItemId = null;
+
+        let isSyncing = false;
+
+        window.updateFromNativeBase64 = function(base64str) {
+            try {
+                const jsonStr = atob(base64str);
+                const data = JSON.parse(jsonStr);
+                const newData = {
+                    tasks: data.tasks ? Object.values(data.tasks).filter(t => t !== null) : [],
+                    ledger: data.ledger ? Object.values(data.ledger).filter(t => t !== null) : [],
+                    notes: data.notes ? Object.values(data.notes).filter(t => t !== null) : [],
+                    events: data.events ? Object.values(data.events).filter(t => t !== null) : []
+                };
+                if (JSON.stringify(newData) !== JSON.stringify(appData)) {
+                    appData = newData;
+                    renderDashboard();
+                }
+            } catch (e) {
+                console.error("Native data parse error", e);
+            }
+        };
+
+        async function fetchFirebaseData() {
+            if (isSyncing) return;
+            try {
+                if (typeof AppSync !== 'undefined' && AppSync.getData) {
+                    try {
+                        const nativeData = AppSync.getData();
+                        if (nativeData) {
+                            const data = JSON.parse(nativeData);
+                            const newData = {
+                                tasks: data.tasks ? Object.values(data.tasks).filter(t => t !== null) : [],
+                                ledger: data.ledger ? Object.values(data.ledger).filter(t => t !== null) : [],
+                                notes: data.notes ? Object.values(data.notes).filter(t => t !== null) : [],
+                                events: data.events ? Object.values(data.events).filter(t => t !== null) : []
+                            };
+                            if (JSON.stringify(newData) !== JSON.stringify(appData)) {
+                                appData = newData;
+                                renderDashboard();
+                            }
+                            document.getElementById('loading').style.display = 'none';
+                            return;
+                        }
+                    } catch (e) {}
+                }
+
+                const res = await fetch(DB_URL);
+                const data = await res.json();
+                
+                if (data) {
+                    const newData = {
+                        tasks: data.tasks ? Object.values(data.tasks).filter(t => t !== null) : [],
+                        ledger: data.ledger ? Object.values(data.ledger).filter(t => t !== null) : [],
+                        notes: data.notes ? Object.values(data.notes).filter(t => t !== null) : [],
+                        events: data.events ? Object.values(data.events).filter(t => t !== null) : []
+                    };
+                    if (JSON.stringify(newData) !== JSON.stringify(appData)) {
+                        appData = newData;
+                        renderDashboard();
+                    }
+                }
+                
+                document.getElementById('loading').style.display = 'none';
+            } catch (err) {
+                console.error("Error fetching data:", err);
+                document.getElementById('loading').innerHTML = '<span style="color:red">Failed to load data.</span>';
+            }
+        }
+
+        async function toggleTask(taskId) {
+            const index = appData.tasks.findIndex(t => t.id === taskId);
+            if (index === -1) return;
+            const currentState = appData.tasks[index].completed;
+            const newState = !currentState;
+            appData.tasks[index].completed = newState;
+            renderDashboard();
+            
+            if (typeof AppSync !== 'undefined' && AppSync.postData) {
+                AppSync.postData(JSON.stringify(appData));
+            }
+
+            isSyncing = true;
+            try {
+                await fetch(`${PATCH_URL}/tasks.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appData.tasks)
+                });
+            } catch (err) {
+                console.error("Failed to update task", err);
+                appData.tasks[index].completed = currentState;
+                renderDashboard();
+            }
+            setTimeout(() => isSyncing = false, 2000);
+        }
+
+        function renderTaskList(containerId, limit) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const sortedTasks = [...appData.tasks].sort((a, b) => {
+                if (a.completed === b.completed) return (b.createdAt || 0) - (a.createdAt || 0);
+                return a.completed ? 1 : -1;
+            });
+            const tasksToShow = limit ? sortedTasks.slice(0, limit) : sortedTasks;
+            tasksToShow.forEach(task => {
+                const el = document.createElement('div');
+                el.className = `task-item ${task.completed ? 'completed' : ''}`;
+                el.innerHTML = `
+                    <div class="task-check" onclick="toggleTask(${task.id})">
+                        ${task.completed ? '<i class="fa-solid fa-check" style="font-size:0.7rem"></i>' : ''}
+                    </div>
+                    <div class="task-content">
+                        <div class="task-name">${task.title || 'Untitled Task'}</div>
+                        <div class="task-meta">${task.category || 'Routine'} ${task.priority ? `• ${task.priority}` : ''}</div>
+                    </div>
+                    <div class="action-btns">
+                        <button class="action-btn" onclick="openModal('task', ${task.id})"><i class="fa-solid fa-edit"></i></button>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+            if (tasksToShow.length === 0) container.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem">No tasks pending!</div>';
+        }
+
+        function renderDashboard() {
+            // Tasks
+            const totalTasks = appData.tasks.length;
+            const completedTasks = appData.tasks.filter(t => t.completed).length;
+            document.getElementById('active-tasks-val').innerText = `${completedTasks} / ${totalTasks} done`;
+            document.getElementById('nav-tasks-count').innerText = totalTasks - completedTasks;
+            renderTaskList('urgent-tasks-list', 8);
+            renderTaskList('all-tasks-list', null);
+
+            // Metrics Calculations
+            // ALOFS Score
+            let score = 0;
+            appData.tasks.forEach(t => { if (t.completed) score += t.isHabit ? 15 : 10; });
+            document.getElementById('alofs-score-val').innerHTML = `${score} <span class="score-diff">▲</span>`;
+
+
+
+            // Habit Completion
+            const habitTasks = appData.tasks.filter(t => t.isHabit);
+            const cHabits = habitTasks.filter(h => h.completed);
+            const habitPct = habitTasks.length > 0 ? Math.round((cHabits.length / habitTasks.length) * 100) : 0;
+            document.getElementById('habit-comp-val').innerText = `${habitPct}%`;
+
+            // Ledger
+            let income = 0, expense = 0;
+            appData.ledger.forEach(tx => {
+                if (tx.amount) {
+                    if (tx.isIncome) income += parseFloat(tx.amount);
+                    else expense += parseFloat(tx.amount);
+                }
+            });
+            const balance = income - expense;
+            document.getElementById('total-balance-val').innerText = `₹${balance.toFixed(2)}`;
+            const txListEl = document.getElementById('recent-tx-list');
+            if (txListEl) {
+                txListEl.innerHTML = '';
+                const sortedTx = [...appData.ledger].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 8);
+                sortedTx.forEach(tx => {
+                    const el = document.createElement('div');
+                    el.className = 'task-item';
+                    el.style.cursor = 'default';
+                    el.innerHTML = `
+                        <div class="task-check" style="border:none; background:${tx.isIncome ? 'var(--success-light)' : '#fee2e2'}; color:${tx.isIncome ? 'var(--success)' : 'var(--danger)'}">
+                            <i class="fa-solid ${tx.isIncome ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'}"></i>
+                        </div>
+                        <div class="task-content">
+                            <div class="task-name">${tx.title || 'Transaction'}</div>
+                            <div class="task-meta">${tx.category || ''} • ${tx.dateStr || ''}</div>
+                        </div>
+                        <div style="font-weight:700; color:${tx.isIncome ? 'var(--success)' : 'var(--text-main)'}; margin-right: 10px;">
+                            ${tx.isIncome ? '+' : '-'}₹${parseFloat(tx.amount).toFixed(2)}
+                        </div>
+                        <div class="action-btns">
+                            <button class="action-btn" onclick="openModal('ledger', ${tx.id})"><i class="fa-solid fa-edit"></i></button>
+                        </div>
+                    `;
+                    txListEl.appendChild(el);
+                });
+                if (sortedTx.length === 0) txListEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem">No recent transactions.</div>';
+            }
+
+            // Events
+            const evtListEl = document.getElementById('events-list');
+            if (evtListEl) {
+                evtListEl.innerHTML = '';
+                appData.events.forEach(evt => {
+                    const el = document.createElement('div');
+                    el.className = 'task-item';
+                    el.style.minWidth = '200px';
+                    el.style.borderLeft = `4px solid ${evt.colorHex || 'var(--primary)'}`;
+                    el.innerHTML = `
+                        <div class="task-content">
+                            <div class="task-name">${evt.iconEmoji || ''} ${evt.title || 'Event'}</div>
+                            <div class="task-meta">${evt.eventDate || ''} ${evt.timeText || ''}</div>
+                        </div>
+                        <div class="action-btns">
+                            <button class="action-btn" onclick="openModal('event', ${evt.id})"><i class="fa-solid fa-edit"></i></button>
+                        </div>
+                    `;
+                    evtListEl.appendChild(el);
+                });
+            }
+
+            // Notes
+            const notesListEl = document.getElementById('notes-list');
+            if (notesListEl) {
+                notesListEl.innerHTML = '';
+                appData.notes.forEach(note => {
+                    const el = document.createElement('div');
+                    el.className = 'list-card';
+                    el.style.backgroundColor = note.colorHex || 'var(--card-bg)';
+                    el.innerHTML = `
+                        <div style="display:flex; justify-content:space-between;">
+                            <h3 style="font-size:1.1rem">${note.title || 'Untitled'}</h3>
+                            <div class="action-btns" style="opacity:1;">
+                                <button class="action-btn" onclick="openModal('note', ${note.id})"><i class="fa-solid fa-edit"></i></button>
+                            </div>
+                        </div>
+                        <p style="font-size:0.9rem; color:var(--text-muted); margin-top:8px;">${note.content ? note.content.substring(0, 100) + '...' : ''}</p>
+                        <div style="margin-top:12px; font-size:0.8rem; color:var(--text-muted); font-weight:600;">${note.tag || ''}</div>
+                    `;
+                    notesListEl.appendChild(el);
+                });
+            }
+
+            // Habits
+            const habitsListEl = document.getElementById('habits-list');
+            if (habitsListEl) {
+                habitsListEl.innerHTML = '';
+                const habits = appData.tasks.filter(t => t.isHabit);
+                habits.forEach(h => {
+                    const el = document.createElement('div');
+                    el.className = 'task-item' + (h.completed ? ' completed' : '');
+                    el.innerHTML = `
+                        <div class="task-check" onclick="toggleTask(${h.id})">
+                            ${h.completed ? '<i class="fa-solid fa-check"></i>' : ''}
+                        </div>
+                        <div class="task-content">
+                            <div class="task-name">${h.title} <span style="font-size:0.8rem; color:var(--warning); margin-left:8px;"><i class="fa-solid fa-bolt"></i> ${h.habitStreak || 0} Day Streak</span></div>
+                            <div class="task-meta">${h.category || 'Habit'}</div>
+                        </div>
+                        <div class="action-btns">
+                            <button class="action-btn" onclick="openModal('task', ${h.id})"><i class="fa-solid fa-edit"></i></button>
+                        </div>
+                    `;
+                    habitsListEl.appendChild(el);
+                });
+                if (habits.length === 0) habitsListEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem">No habits found.</div>';
+            }
+
+            // Calendar full
+            const calListEl = document.getElementById('calendar-list');
+            if (calListEl) {
+                calListEl.innerHTML = '';
+                appData.events.forEach(evt => {
+                    const el = document.createElement('div');
+                    el.className = 'task-item';
+                    el.style.borderLeft = `4px solid ${evt.colorHex || 'var(--primary)'}`;
+                    el.innerHTML = `
+                        <div class="task-content">
+                            <div class="task-name">${evt.iconEmoji || ''} ${evt.title || 'Event'}</div>
+                            <div class="task-meta">${evt.eventDate || ''} ${evt.timeText || ''}</div>
+                        </div>
+                        <div class="action-btns">
+                            <button class="action-btn" onclick="openModal('event', ${evt.id})"><i class="fa-solid fa-edit"></i></button>
+                        </div>
+                    `;
+                    calListEl.appendChild(el);
+                });
+                if (appData.events.length === 0) calListEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem">No events found.</div>';
+            }
+
+            // Ledger full
+            const ledgerFullEl = document.getElementById('ledger-list');
+            if (ledgerFullEl) {
+                ledgerFullEl.innerHTML = '';
+                const sortedTx = [...appData.ledger].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                sortedTx.forEach(tx => {
+                    const el = document.createElement('div');
+                    el.className = 'task-item';
+                    el.innerHTML = `
+                        <div class="task-check" style="border:none; background:${tx.isIncome ? 'var(--success-light)' : '#fee2e2'}; color:${tx.isIncome ? 'var(--success)' : 'var(--danger)'}">
+                            <i class="fa-solid ${tx.isIncome ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'}"></i>
+                        </div>
+                        <div class="task-content">
+                            <div class="task-name">${tx.title || 'Transaction'}</div>
+                            <div class="task-meta">${tx.category || ''} • ${tx.dateStr || ''}</div>
+                        </div>
+                        <div style="font-weight:700; color:${tx.isIncome ? 'var(--success)' : 'var(--text-main)'}; margin-right: 10px;">
+                            ${tx.isIncome ? '+' : '-'}₹${parseFloat(tx.amount).toFixed(2)}
+                        </div>
+                        <div class="action-btns">
+                            <button class="action-btn" onclick="openModal('ledger', ${tx.id})"><i class="fa-solid fa-edit"></i></button>
+                        </div>
+                    `;
+                    ledgerFullEl.appendChild(el);
+                });
+                if (sortedTx.length === 0) ledgerFullEl.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem">No transactions.</div>';
+            }
+        }
+
+        function switchTab(tab, element) {
+            const views = ['dashboard', 'notes', 'tasks', 'habits', 'calendar', 'ledger', 'ai'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.style.display = 'none';
+            });
+            document.getElementById(`view-${tab}`).style.display = 'flex';
+            if (tab === 'dashboard') document.getElementById('view-dashboard').style.display = 'block';
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        // Modals Logic
+        const modalFormTemplates = {
+            task: `
+                <div class="form-group"><label>Title</label><input type="text" id="m-title" class="form-control"></div>
+                <div class="form-group"><label>Category</label><input type="text" id="m-category" class="form-control" value="Routine"></div>
+                <div class="form-group"><label>Due Time</label><input type="text" id="m-time" class="form-control" placeholder="10:00 AM"></div>
+            `,
+            ledger: `
+                <div class="form-group"><label>Title</label><input type="text" id="m-title" class="form-control"></div>
+                <div class="form-group"><label>Amount (₹)</label><input type="number" id="m-amount" class="form-control"></div>
+                <div class="form-group"><label>Category</label><input type="text" id="m-category" class="form-control" value="Food"></div>
+                <div class="form-group"><label>Type</label>
+                    <select id="m-isIncome" class="form-control"><option value="false">Expense</option><option value="true">Income</option></select>
+                </div>
+            `,
+            note: `
+                <div class="form-group"><label>Title</label><input type="text" id="m-title" class="form-control"></div>
+                <div class="form-group"><label>Content</label><textarea id="m-content" class="form-control" rows="5"></textarea></div>
+                <div class="form-group"><label>Tag</label><input type="text" id="m-tag" class="form-control" value="Thoughts"></div>
+            `,
+            event: `
+                <div class="form-group"><label>Title</label><input type="text" id="m-title" class="form-control"></div>
+                <div class="form-group"><label>Date</label><input type="date" id="m-date" class="form-control"></div>
+                <div class="form-group"><label>Time</label><input type="text" id="m-time" class="form-control" placeholder="12:00 PM"></div>
+            `
+        };
+
+        function openModal(type, id = null) {
+            activeModalType = type;
+            editingItemId = id;
+            document.getElementById('modal-title').innerText = id ? `Edit ${type}` : `Add ${type}`;
+            document.getElementById('modal-body').innerHTML = modalFormTemplates[type];
+            document.getElementById('modal-delete-btn').style.display = id ? 'block' : 'none';
+
+            if (id) {
+                const item = appData[type === 'ledger' ? 'ledger' : type + 's'].find(x => x.id === id);
+                if (item) {
+                    if(document.getElementById('m-title')) document.getElementById('m-title').value = item.title || '';
+                    if(document.getElementById('m-category')) document.getElementById('m-category').value = item.category || '';
+                    if(document.getElementById('m-time')) document.getElementById('m-time').value = item.dueTime || item.timeText || '';
+                    if(document.getElementById('m-amount')) document.getElementById('m-amount').value = item.amount || '';
+                    if(document.getElementById('m-isIncome')) document.getElementById('m-isIncome').value = item.isIncome ? "true" : "false";
+                    if(document.getElementById('m-content')) document.getElementById('m-content').value = item.content || item.notes || '';
+                    if(document.getElementById('m-tag')) document.getElementById('m-tag').value = item.tag || '';
+                    if(document.getElementById('m-date')) document.getElementById('m-date').value = item.eventDate || '';
+                }
+            }
+            document.getElementById('crud-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('crud-modal').classList.remove('active');
+            activeModalType = null;
+            editingItemId = null;
+        }
+
+        async function saveItem() {
+            const listName = activeModalType === 'ledger' ? 'ledger' : activeModalType + 's';
+            let item = {};
+            let index = -1;
+
+            if (editingItemId) {
+                index = appData[listName].findIndex(x => x.id === editingItemId);
+                item = { ...appData[listName][index] };
+            } else {
+                // Generate ID
+                const maxId = appData[listName].reduce((max, x) => Math.max(max, x.id || 0), 0);
+                item.id = maxId + 1;
+                item.createdAt = Date.now();
+                item.timestamp = Date.now();
+                if (activeModalType === 'task') item.completed = false;
+            }
+
+            if(document.getElementById('m-title')) item.title = document.getElementById('m-title').value;
+            if(document.getElementById('m-category')) item.category = document.getElementById('m-category').value;
+            if(document.getElementById('m-time') && activeModalType === 'task') item.dueTime = document.getElementById('m-time').value;
+            if(document.getElementById('m-time') && activeModalType === 'event') item.timeText = document.getElementById('m-time').value;
+            if(document.getElementById('m-amount')) item.amount = parseFloat(document.getElementById('m-amount').value);
+            if(document.getElementById('m-isIncome')) item.isIncome = document.getElementById('m-isIncome').value === "true";
+            if(document.getElementById('m-content')) item.content = document.getElementById('m-content').value;
+            if(document.getElementById('m-tag')) item.tag = document.getElementById('m-tag').value;
+            if(document.getElementById('m-date')) item.eventDate = document.getElementById('m-date').value;
+
+            if (activeModalType === 'ledger' && !item.dateStr) {
+                item.dateStr = new Date().toISOString().split('T')[0];
+            }
+
+            if (index === -1) {
+                appData[listName].unshift(item);
+                index = 0; // It will be tricky to patch directly without re-uploading the whole array.
+                // Let's PUT the whole array for simplicity since arrays in Firebase can be messy to append to via REST
+            } else {
+                appData[listName][index] = item;
+            }
+
+            renderDashboard();
+            closeModal();
+            
+            if (typeof AppSync !== 'undefined' && AppSync.postData) {
+                AppSync.postData(JSON.stringify(appData));
+            }
+
+            isSyncing = true;
+            try {
+                await fetch(`${PATCH_URL}/${listName}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appData[listName])
+                });
+            } catch (err) {
+                console.error("Save failed", err);
+            }
+            setTimeout(() => isSyncing = false, 2000);
+        }
+
+        async function deleteItem() {
+            if (!editingItemId) return;
+            const listName = activeModalType === 'ledger' ? 'ledger' : activeModalType + 's';
+            appData[listName] = appData[listName].filter(x => x.id !== editingItemId);
+            
+            renderDashboard();
+            closeModal();
+            
+            if (typeof AppSync !== 'undefined' && AppSync.postData) {
+                AppSync.postData(JSON.stringify(appData));
+            }
+
+            isSyncing = true;
+            try {
+                await fetch(`${PATCH_URL}/${listName}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appData[listName])
+                });
+            } catch (err) {
+                console.error("Delete failed", err);
+            }
+            setTimeout(() => isSyncing = false, 2000);
+        }
+
+        fetchFirebaseData();
+        setInterval(fetchFirebaseData, 3000);
+
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const icon = document.querySelector('#theme-btn i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.className = 'fa-solid fa-sun';
+            } else {
+                icon.className = 'fa-solid fa-moon';
+            }
+        }
+
+        function handleSearch() {
+            const term = document.getElementById('global-search').value.toLowerCase();
+            const lists = ['urgent-tasks-list', 'events-list', 'transactions-list', 'notes-list', 'all-tasks-list', 'habits-list', 'calendar-list', 'ledger-list'];
+            lists.forEach(listId => {
+                const container = document.getElementById(listId);
+                if (container) {
+                    const items = container.children;
+                    for (let i = 0; i < items.length; i++) {
+                        const text = items[i].innerText.toLowerCase();
+                        if (text.includes(term)) {
+                            items[i].style.display = '';
+                        } else {
+                            items[i].style.display = 'none';
+                        }
+                    }
+                }
+            });
+        }
+
+        async function askAi() {
+            const inputEl = document.getElementById('ai-query-input');
+            const query = inputEl.value.trim();
+            if(!query) return;
+            
+            const chatHistory = document.getElementById('ai-chat-history');
+            
+            // Append user message
+            chatHistory.innerHTML += `
+                <div style="align-self: flex-end; background: var(--primary); color: white; padding: 12px 16px; border-radius: 12px; max-width: 80%;">
+                    <div style="font-weight: 600; margin-bottom: 4px;"><i class="fa-solid fa-user"></i> You</div>
+                    <div>${query.replace(/</g, "&lt;")}</div>
+                </div>
+            `;
+            
+            inputEl.value = '';
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+            
+            // Generate response based on query
+            setTimeout(() => {
+                let response = "I'm sorry, I couldn't process that request.";
+                const lowerQuery = query.toLowerCase();
+                
+                if(lowerQuery.includes('task') || lowerQuery.includes('todo')) {
+                    const activeTasks = appData.tasks.filter(t => !t.completed).length;
+                    response = `You have ${activeTasks} pending tasks. Try completing your urgent tasks first!`;
+                } else if(lowerQuery.includes('finance') || lowerQuery.includes('money') || lowerQuery.includes('balance') || lowerQuery.includes('ledger') || lowerQuery.includes('spend')) {
+                    let income = 0, expense = 0;
+                    appData.ledger.forEach(tx => {
+                        if (tx.amount) {
+                            if (tx.isIncome) income += parseFloat(tx.amount);
+                            else expense += parseFloat(tx.amount);
+                        }
+                    });
+                    response = `Your current balance is ₹${(income - expense).toFixed(2)}.<br><br><b>Total income:</b> ₹${income.toFixed(2)}<br><b>Total expenses:</b> ₹${expense.toFixed(2)}.`;
+                } else if(lowerQuery.includes('habit')) {
+                    response = `You have ${appData.tasks.filter(t => t.isHabit).length} tracked habits. Keep up your streaks to increase your ALOFS score!`;
+                } else if(lowerQuery.includes('event') || lowerQuery.includes('calendar')) {
+                    response = `You have ${appData.events.length} upcoming events on your calendar.`;
+                } else if (lowerQuery.includes('hello') || lowerQuery.includes('hi')) {
+                    response = `Hello! How can I assist you with your day today?`;
+                } else {
+                    response = "I see! To help you better, try asking about your 'tasks', 'balance', 'ledger', or 'habits'. I'll analyze your data and give you a summary.";
+                }
+                
+                chatHistory.innerHTML += `
+                    <div style="align-self: flex-start; background: var(--card-bg); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); max-width: 80%;">
+                        <div style="font-weight: 600; margin-bottom: 4px; color: var(--primary);"><i class="fa-solid fa-robot"></i> Alofz AI</div>
+                        <div style="color: var(--text-main);">${response}</div>
+                    </div>
+                `;
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

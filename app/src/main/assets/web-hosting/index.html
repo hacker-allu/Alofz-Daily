@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alofz Daily</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        plum: {
+                            DEFAULT: '#9d4edd',
+                            dark: '#3c096c',
+                            deep: '#240046',
+                            pale: '#e0aaff'
+                        },
+                        cream: '#f8f9fa',
+                        accent: '#ff9e00'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #10002b;
+            color: #e0aaff;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .card {
+            background: #240046;
+            border: 1px solid #3c096c;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-panel {
+            background: rgba(60, 9, 108, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(157, 78, 221, 0.2);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full max-w-5xl mb-6">
+        <div class="card p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xl">
+                    AD
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-slate-800">Alofz Daily</h1>
+                    <p class="text-xs text-slate-500 font-medium">Web Companion</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <span id="syncStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs bg-emerald-100 text-emerald-700 px-3 py-1.5 rounded-full font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> SYNCED
+                </span>
+                <button onclick="openSyncDialog()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium px-4 py-2 rounded-lg transition">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Sync
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 w-full max-w-5xl grid grid-cols-1 md:grid-cols-4 gap-6">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="col-span-1 space-y-4">
+            <div class="card p-4">
+                <div class="flex flex-col gap-2">
+                    <button onclick="switchTab('tasks')" id="tabBtn-tasks" class="w-full text-left px-4 py-3 rounded-lg text-sm font-semibold transition bg-blue-50 text-blue-700">
+                        <i class="fa-solid fa-list-check w-6"></i> Tasks
+                    </button>
+                    <button onclick="switchTab('notes')" id="tabBtn-notes" class="w-full text-left px-4 py-3 rounded-lg text-sm font-semibold transition hover:bg-slate-50 text-slate-600">
+                        <i class="fa-solid fa-note-sticky w-6"></i> Notes
+                    </button>
+                    <button onclick="switchTab('ledger')" id="tabBtn-ledger" class="w-full text-left px-4 py-3 rounded-lg text-sm font-semibold transition hover:bg-slate-50 text-slate-600">
+                        <i class="fa-solid fa-wallet w-6"></i> Ledger
+                    </button>
+                    <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="w-full text-left px-4 py-3 rounded-lg text-sm font-semibold transition hover:bg-slate-50 text-slate-600">
+                        <i class="fa-solid fa-calendar-days w-6"></i> Calendar
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card p-4 text-center">
+                <p class="text-xs text-slate-500 font-semibold mb-1 uppercase tracking-wider">Total Balance</p>
+                <p class="text-2xl font-bold text-slate-800" id="totalBalanceVal">₹0.00</p>
+                <div class="flex justify-center gap-4 mt-3 text-sm">
+                    <span class="text-emerald-600 font-medium">↑ <span id="totalIncomeVal">₹0</span></span>
+                    <span class="text-red-500 font-medium">↓ <span id="totalExpenseVal">₹0</span></span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Dynamic Middle Column Section -->
+        <div class="col-span-1 md:col-span-3">
+
+            <!-- TAB 1: TASKS LIST -->
+            <section id="tabContent-tasks" class="tab-pane hidden space-y-4 animate-fade-in">
+                <div class="card p-5">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-slate-800">Tasks</h2>
+                        <button onclick="openAddTaskModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Task
+                        </button>
+                    </div>
+                    <div id="tasksListContainer" class="flex flex-col gap-3">
+                        <p class="text-sm text-slate-500">Loading tasks...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: NOTES CORKBOARD -->
+            <section id="tabContent-notes" class="tab-pane hidden space-y-4 animate-fade-in">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold text-slate-800">Notes</h2>
+                    <button onclick="openAddNoteModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                        <i class="fa-solid fa-plus mr-1"></i> New Note
+                    </button>
+                </div>
+                <div id="notesGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                </div>
+            </section>
+
+            <!-- TAB 3: MONEY LEDGER -->
+            <section id="tabContent-ledger" class="tab-pane hidden space-y-4 animate-fade-in">
+                <div class="card p-5">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-slate-800">Transactions</h2>
+                        <button onclick="openAddTransactionModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Entry
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto custom-scroll">
+                        <table class="w-full text-left text-sm border-collapse">
+                            <thead>
+                                <tr class="text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                                    <th class="py-3 px-2 font-semibold">Desc</th>
+                                    <th class="py-3 px-2 font-semibold">Category</th>
+                                    <th class="py-3 px-2 font-semibold text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTableBody" class="text-slate-700">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: CALENDAR -->
+            <section id="tabContent-calendar" class="tab-pane hidden space-y-4 animate-fade-in">
+                <div class="card p-5">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-slate-800">Schedules</h2>
+                        <button onclick="openAddEventModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Event
+                        </button>
+                    </div>
+                    <div id="eventsListContainer" class="space-y-3">
+                        <p class="text-sm text-slate-500">Wait...</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- FOOTER WITH REAL STATUS & COZY LOGO -->
+    <footer class="mt-auto pt-8 pb-4 text-center text-xs text-slate-400">
+        <p>&copy; 2026 Alofz Daily. Powered by HTML5 & Tailwind.</p>
+    </footer>
+
+
+    <!-- ================= MODALS & DIALOGS ================= -->
+
+    <!-- DIALOG: SYNC MANAGER / CLOUD BACKUP -->
+    <div id="syncDialog" class="fixed inset-0 z-55 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-md p-6 rounded-2xl border-2 border-plum/40 animate-scale-up text-cream">
+            <div class="flex justify-between items-start mb-3">
+                <h3 class="text-lg font-display font-bold text-plum-pale"><i class="fa-solid fa-cloud-arrow-up"></i> Google & Firebase Sync Console</h3>
+                <button onclick="closeSyncDialog()" class="text-plum-pale hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <p class="text-xs text-plum-pale/75 leading-relaxed mb-3">
+                Ensure your tasks, notes corkboards, and ledger registries never get lost. Link with Google Account or secure backups instantly.
+            </p>
+
+            <div class="space-y-4 bg-plum-deep/80 p-4 rounded-xl border border-plum/20 mb-3 text-xs">
+                <div class="flex justify-between">
+                    <span class="text-plum-pale/60 font-semibold">Associated Account:</span>
+                    <span id="syncUserDisplay" class="font-bold">aloofallu123@gmail.com</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-plum-pale/60 font-semibold">Synchronized Backend:</span>
+                    <span class="font-bold text-emerald-300">Ready for Firebase Auth & DB</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-plum-pale/60 font-semibold">Last Backup Triggered:</span>
+                    <span id="syncLastTime" class="font-bold">Never synced yet</span>
+                </div>
+            </div>
+
+            <!-- Firebase RTDB REST configuration inputs -->
+            <div class="space-y-3 bg-plum-deep/40 p-4 rounded-xl border border-plum/20 mb-5 text-xs">
+                <div class="font-bold text-plum-pale mb-1"><i class="fa-solid fa-gears"></i> Firebase Configuration (REST Cloud Sync)</div>
+                <div>
+                    <label class="block text-[10px] text-plum-pale/70 font-bold mb-1">FIREBASE RTDB URL</label>
+                    <input type="text" id="webRtdbUrl" class="w-full bg-plum-deep/80 border border-plum/30 rounded-xl px-3 py-1.5 text-xs font-mono text-cream focus:outline-none focus:border-plum" placeholder="https://your-rtdb.firebaseio.com">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-plum-pale/70 font-bold mb-1">SYNC PATH</label>
+                    <input type="text" id="webSyncPath" class="w-full bg-plum-deep/80 border border-plum/30 rounded-xl px-3 py-1.5 text-xs font-mono text-cream focus:outline-none focus:border-plum" placeholder="aloofallu123_gmail_com">
+                </div>
+                <div>
+                    <label class="block text-[10px] text-plum-pale/70 font-bold mb-1">DATABASE SECRET / AUTH TOKEN (OPTIONAL)</label>
+                    <input type="password" id="webAuthSecret" class="w-full bg-plum-deep/80 border border-plum/30 rounded-xl px-3 py-1.5 text-xs font-mono text-cream focus:outline-none focus:border-plum" placeholder="Secrets database token">
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <button onclick="triggerWebBackup()" id="backupBtn" class="bg-plum hover:bg-plum/90 font-bold text-xs py-3 rounded-xl transition flex items-center justify-center gap-2 border border-plum/30">
+                    <i class="fa-solid fa-arrows-rotate"></i> Sync Cloud Database
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="downloadBackupJson()" class="flex-1 bg-plum-dark hover:bg-plum-dark/95 border border-plum/30 font-bold text-[11px] py-2.5 rounded-lg text-center">
+                        <i class="fa-solid fa-download"></i> Export Data
+                    </button>
+                    <label class="flex-1 bg-plum-deep border border-plum/30 hover:bg-plum-deep/90 font-bold text-[11px] py-2.5 rounded-lg text-center cursor-pointer flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-upload"></i> Import Data
+                        <input type="file" id="importFileInput" class="hidden" accept=".json" onchange="uploadBackupJson(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DIALOG: ADD/EDIT TASK -->
+    <div id="taskModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <form onsubmit="handleSaveTask(event)" class="glass-panel w-full max-w-md p-6 rounded-2xl border-2 border-plum/40 animate-scale-up text-cream space-y-4">
+            <div class="flex justify-between items-center border-b border-plum/25 pb-3">
+                <h3 class="text-base font-display font-bold text-plum-pale"><i class="fa-solid fa-list-check"></i> Add/Edit Task Entry</h3>
+                <button type="button" onclick="closeTaskModal()" class="text-plum-pale hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <input type="hidden" id="taskIdField">
+
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Title / Task Name</label>
+                <input type="text" id="taskTitleField" required class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum" placeholder="Write cozy habit, e.g., Water Mug ☕">
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Detail Notes</label>
+                <textarea id="taskDetailField" rows="2" class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum" placeholder="Extra descriptions, checklist steps or links..."></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Priority</label>
+                    <select id="taskPriorityField" class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum">
+                        <option value="High">🔥 High Priority</option>
+                        <option value="Medium">⚡ Medium</option>
+                        <option value="Low">💤 Low Priority</option>
+                    </select>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Tag</label>
+                    <select id="taskTagField" class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum">
+                        <option value="Routine">🔄 Routine</option>
+                        <option value="Work">💼 Work</option>
+                        <option value="Health">🧘 Health</option>
+                        <option value="Personal">🔑 Personal</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+                <input type="checkbox" id="taskAlertCheck" class="rounded border-plum/45 text-plum bg-plum-deep focus:ring-plum">
+                <label for="taskAlertCheck" class="text-xs text-plum-pale/90 selection:bg-transparent cursor-pointer font-semibold">Enable 1-Minute Alert notification test simulation!</label>
+            </div>
+
+            <button type="submit" class="w-full bg-plum hover:bg-plum/90 text-white text-xs font-bold py-3 rounded-xl transition duration-150">
+                Save Task Entry
+            </button>
+        </form>
+    </div>
+
+    <!-- DIALOG: NOTE DETAIL (FULL SCREEN / DIALOG DEPENDING ON ATTACHMENT) -->
+    <div id="noteModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div id="noteModalSurface" class="glass-panel w-full max-w-md p-6 rounded-2xl border-2 border-plum/40 animate-scale-up text-cream space-y-4">
+            
+            <!-- Modal top bar -->
+            <div class="flex justify-between items-center border-b border-plum/25 pb-3">
+                <div class="flex items-center gap-2">
+                    <button id="noteBackBtn" onclick="closeNoteModal()" class="hidden text-plum-pale hover:text-white mr-1 text-sm"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                    <span id="noteTagPill" class="text-[10px] bg-plum py-0.5 px-2 rounded-md uppercase font-black tracking-wide text-plum-pale">Tag</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleNoteEdit()" class="text-plum-pale hover:text-white text-xs font-bold px-2 py-1 rounded bg-plum-dark/60"><i class="fa-solid fa-pen"></i> Edit</button>
+                    <button onclick="deleteActiveNote()" class="text-red-400 hover:text-red-300 text-xs font-bold px-2 py-1 rounded bg-plum-dark/60"><i class="fa-solid fa-trash"></i> Delete</button>
+                    <button onclick="closeNoteModal()" class="text-plum-pale hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <input type="hidden" id="noteIdField">
+
+            <!-- Read-Only View -->
+            <div id="noteReadView" class="space-y-4">
+                <h3 id="noteReadTitle" class="text-lg font-display font-bold text-white uppercase tracking-wide">Note Title</h3>
+                
+                <!-- Full-Screen mode formatting toolbar reminder -->
+                <p class="text-[10px] text-plum-pale/60 italic">Formatted with Alofz Real-time Auto-formatting Syntax ✨</p>
+                
+                <!-- Rendered styled content of note -->
+                <div id="noteReadContent" class="bg-plum-deep/40 border border-plum-dark p-4 rounded-xl text-xs leading-relaxed text-plum-pale/90 max-h-[250px] overflow-y-auto custom-scroll whitespace-pre-wrap"></div>
+
+                <!-- Attachment Visual Render -->
+                <div id="noteReadAttachment" class="hidden space-y-2">
+                    <span class="text-[10px] text-accent font-bold block"><i class="fa-solid fa-paperclip"></i> Visual Attachment Document Opened!</span>
+                    <div class="w-full bg-plum-deep/80 border border-plum/30 rounded-xl overflow-hidden flex flex-col items-center justify-center p-3 gap-2">
+                        <!-- Image representation -->
+                        <img id="noteReadImg" src="" alt="Document View" class="hidden w-full h-48 object-contain">
+                        <!-- Audio player representation -->
+                        <div id="noteReadAudioContainer" class="hidden w-full p-2 bg-emerald-950/20 border border-emerald-500/10 rounded-xl flex flex-col gap-2">
+                            <div class="flex items-center gap-2 text-emerald-300 text-xs font-bold">
+                                <i class="fa-solid fa-microphone animate-pulse"></i> Play Synced Voice Attachment
+                            </div>
+                            <audio id="noteReadAudio" controls class="w-full max-h-12"></audio>
+                        </div>
+                        <!-- General file representation -->
+                        <div id="noteReadDocCard" class="hidden w-full p-4 bg-purple-950/20 border border-purple-500/10 rounded-xl flex items-center gap-3">
+                            <i class="fa-solid fa-file-invoice text-2xl text-accent"></i>
+                            <div class="text-xs">
+                                <p id="noteReadDocName" class="font-bold text-cream truncate max-w-[250px]">document.pdf</p>
+                                <p class="text-[10px] text-plum-pale/60">Ready to sync and view</p>
+                            </div>
+                        </div>
+                        <!-- Structured Multi-Attachments list container -->
+                        <div id="noteReadStructuredContainer" class="hidden w-full space-y-3"></div>
+                    </div>
+                    <div class="bg-plum-deep/60 p-2.5 rounded-lg border border-plum/20 flex justify-between text-[10px]">
+                        <span class="text-plum-pale/50">ID: <strong class="text-plum-pale">ALOFZ-ATTACH-092</strong></span>
+                        <span class="text-emerald-400 font-bold">Verified Active Preview ✅</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editable View -->
+            <form id="noteEditView" onsubmit="handleSaveNote(event)" class="hidden space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Note Title</label>
+                    <input type="text" id="noteTitleField" required class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum" placeholder="E.g., Design Guidelines Draft">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider">Formatting Helpers</label>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        <button type="button" onmousedown="event.preventDefault();" onclick="insertSyntax('**', '**')" class="bg-plum-dark hover:bg-plum/40 border border-plum/30 text-[10px] px-2.5 py-1.5 rounded-lg text-plum-pale transition font-bold select-none"><strong>B Bold</strong></button>
+                        <button type="button" onmousedown="event.preventDefault();" onclick="insertSyntax('_', '_')" class="bg-plum-dark hover:bg-plum/40 border border-plum/30 text-[10px] px-2.5 py-1.5 rounded-lg text-plum-pale transition italic select-none"><em>I Italic</em></button>
+                        <button type="button" onmousedown="event.preventDefault();" onclick="insertSyntax('`', '`')" class="bg-plum-dark hover:bg-plum/40 border border-plum/30 text-[10px] px-2.5 py-1.5 rounded-lg text-plum-pale transition font-mono select-none"><code>Code</code></button>
+                        <button type="button" onmousedown="event.preventDefault();" onclick="insertSyntax('[', '](https://google.com)')" class="bg-plum-dark hover:bg-plum/40 border border-plum/30 text-[10px] px-2.5 py-1.5 rounded-lg text-plum-pale transition select-none">🔗 Link</button>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Note Content</label>
+                    <textarea id="noteContentField" required rows="4" onkeyup="updateSelectionTrack()" onmouseup="updateSelectionTrack()" onfocus="updateSelectionTrack()" onselect="updateSelectionTrack()" onclick="updateSelectionTrack()" oninput="updateSelectionTrack()" class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum" placeholder="Write cozy notes... Highlight selectors inside formatting helpers above!"></textarea>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 w-full">
+                    <div class="flex-1 space-y-1 min-w-0">
+                        <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Cork Marker Pin</label>
+                        <select id="noteColorField" class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum select-none">
+                            <option value="#FFFFC5CB">🌸 Warm Pink</option>
+                            <option value="#FFFFE5B4">🍩 Soft Peach</option>
+                            <option value="#FFFFA2D5">🍨 Lavender Violet</option>
+                            <option value="#FFC4F5C9">🌿 Cozy Mint</option>
+                            <option value="#FFB7E2FC">❄️ Alpine Breeze</option>
+                        </select>
+                    </div>
+                    <div class="flex-1 space-y-1 min-w-0">
+                        <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Folder / Category Tag</label>
+                        <select id="noteTagField" class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum">
+                            <option value="Thoughts">Thoughts</option>
+                            <option value="Inspiration">Inspiration</option>
+                            <option value="To-Do">To-Do</option>
+                            <option value="Secrets">Secrets</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 py-1.5 px-3 rounded-xl bg-black/10 border border-plum/20">
+                    <input type="checkbox" id="noteIsCodeField" class="w-4 h-4 accent-plum rounded cursor-pointer">
+                    <label for="noteIsCodeField" class="text-xs font-bold text-[#EEDBC5] cursor-pointer inline-flex items-center gap-1.5 select-none"><i class="fa-solid fa-code text-[11px] opacity-85"></i> Format as Monospace Code Box (with Copy Button)</label>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Attachment (Image URL, Doc, or Audio)</label>
+                    <input type="hidden" id="noteAttachmentField">
+                    <div id="noteAttachmentVisualContainer" class="flex items-center justify-between gap-2 w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum mb-2">
+                        <span id="noteAttachmentVisualText" class="truncate max-w-[250px] opacity-90">No attachment added</span>
+                        <button type="button" id="noteAttachmentClearBtn" onclick="clearNoteAttachment()" class="hidden text-pink-300 hover:text-pink-100 text-[10px] font-bold"><i class="fa-solid fa-trash-can"></i> Remove</button>
+                    </div>
+                    <div class="flex items-center gap-3 bg-black/20 p-3 rounded-xl border border-plum/20">
+                        <input type="file" id="webFilePicker" class="hidden" accept="image/*,audio/*,application/pdf,text/plain" onchange="handleWebFileSelected(event)">
+                        <button type="button" onclick="document.getElementById('webFilePicker').click()" class="bg-plum hover:bg-plum/90 border border-plum/30 px-3 py-2 rounded-xl text-xs font-bold text-cream flex items-center gap-2 select-none">
+                            <i class="fa-solid fa-paperclip"></i> Upload File
+                        </button>
+                        <span id="webFileName" class="text-xs text-plum-pale/60 italic truncate max-w-[200px]">No file chosen</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-plum hover:bg-plum/90 text-white text-xs font-bold py-3 rounded-xl transition duration-150">
+                    Save Sticky Note
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DIALOG: ADD LEDGER TRANSACTION -->
+    <div id="ledgerModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <form onsubmit="handleSaveTransaction(event)" class="glass-panel w-full max-w-md p-6 rounded-2xl border-2 border-plum/40 animate-scale-up text-cream space-y-4">
+            <div class="flex justify-between items-center border-b border-plum/25 pb-3">
+                <h3 class="text-base font-display font-bold text-plum-pale"><i class="fa-solid fa-wallet"></i> New Ledger Transaction</h3>
+                <button type="button" onclick="closeLedgerModal()" class="text-plum-pale hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Description</label>
+                <input type="text" id="ledgerTitleField" required class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum" placeholder="E.g., Cozy Latte ☕">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Amount (₹ INR)</label>
+                    <input type="number" step="0.01" id="ledgerAmountField" required class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum" placeholder="0.00">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Trans. Type</label>
+                    <select id="ledgerTypeField" onchange="updateLedgerCategories()" class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum">
+                        <option value="expense">Expense 💸</option>
+                        <option value="income">Income 💎</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Category</label>
+                <select id="ledgerCategoryField" class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum">
+                    <!-- Loaded dynamically -->
+                </select>
+            </div>
+
+            <button type="submit" class="w-full bg-plum hover:bg-plum/90 text-white text-xs font-bold py-3 rounded-xl transition duration-150">
+                Record Transaction
+            </button>
+        </form>
+    </div>
+
+    <!-- DIALOG: ADD EVENT -->
+    <div id="eventModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <form onsubmit="handleSaveEvent(event)" class="glass-panel w-full max-w-md p-6 rounded-2xl border-2 border-plum/40 animate-scale-up text-cream space-y-4">
+            <div class="flex justify-between items-center border-b border-plum/25 pb-3">
+                <h3 class="text-base font-display font-bold text-plum-pale"><i class="fa-solid fa-calendar-check"></i> Add Calendar Event</h3>
+                <button type="button" onclick="closeEventModal()" class="text-plum-pale hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Event Title</label>
+                <input type="text" id="eventTitleField" required class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum" placeholder="E.g., Sync Ledger logs with Alofz">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Time</label>
+                    <input type="time" id="eventTimeField" required class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-plum-pale/80 uppercase tracking-wider block">Priority</label>
+                    <select id="eventPriorityField" class="w-full bg-plum-deep/80 border border-plum/45 rounded-xl px-3 py-2 text-xs text-cream outline-none focus:border-plum">
+                        <option value="High">🔴 High Priority</option>
+                        <option value="Medium" selected>🟡 Medium</option>
+                        <option value="Low">🟢 Casual</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-plum hover:bg-plum/90 text-white text-xs font-bold py-3 rounded-xl transition duration-150">
+                Schedule Event
+            </button>
+        </form>
+    </div>
+
+
+    <!-- ================= JAVASCRIPT PROGRAMMATIC LOGIC ================= -->
+    <script>
+        // Default Mock/Database Lists initialized from LocalStorage
+        let tasks = JSON.parse(localStorage.getItem('alofz_tasks')) || [
+            { id: 1, title: 'Check visual design of home screen 🎨', notes: 'Ensure the theme mode colors are bright and modern.', priority: 'High', tag: 'Routine', completed: false, alertEnabled: false },
+            { id: 2, title: 'Verify Money Ledger records with Alofz 📊', notes: 'Double check details for transit & bill entries.', priority: 'Medium', tag: 'Work', completed: true, alertEnabled: false },
+            { id: 3, title: 'Review cork notes formatting selection 📎', notes: 'Test highlighting with Bold, Italic, and Markdown!', priority: 'Low', tag: 'Personal', completed: false, alertEnabled: false }
+        ];
+
+        let notes = JSON.parse(localStorage.getItem('alofz_notes')) || [
+            { id: 1, title: 'Cozy Table Setup Inspiration ☕', content: 'Always stay happy and design beautifully every moment 🌸\n\nMust include a warm mug body, comfortable wooden layout, and responsive layouts.', tag: 'Thoughts', colorHex: '#FFFFC5CB', imageUris: '' },
+            { id: 2, title: 'Ledger Audit Checklist 📑', content: 'Double check formatting selections:\n\n- Write notes. Select text & click format above!\n- [Google Link](https://google.com)\n\nKeep track of money records correctly.', tag: 'To-Do', colorHex: '#FFFFE5B4', imageUris: 'https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=400&q=80' }
+        ];
+
+        let transactions = JSON.parse(localStorage.getItem('alofz_transactions')) || [
+            { id: 1, title: 'Allowance Salary 💎', amount: 3500.00, isIncome: true, category: 'Salary 💵', date: '6 Jun 2026' },
+            { id: 2, title: 'Mint Espresso Café ☕', amount: 320.50, isIncome: false, category: 'Food 🍔', date: '6 Jun 2026' },
+            { id: 3, title: 'Cozy Transit Metro Bus 🚌', amount: 80.00, isIncome: false, category: 'Transit 🚌', date: '5 Jun 2026' }
+        ];
+
+        let events = JSON.parse(localStorage.getItem('alofz_events')) || [
+            { id: 1, title: 'Weekly Alofz Sync Ledger Session', time: '10:30 AM', priority: 'High', day: 6 },
+            { id: 2, title: 'Update adaptive launcher icon colors', time: '02:00 PM', priority: 'Medium', day: 6 }
+        ];
+
+        let activeTab = 'tasks';
+        let currentMonth = 5; // June (0-indexed represents 5)
+        let currentYear = 2026;
+        let selectedDay = 6; // Active Day
+        let currentTaskFilter = 'all';
+
+        // Initialize state variables
+        const currentMugGradient = 'linear-gradient(to bottom, #241221, #42243C)';
+
+        // Helper to merge lists by id or title to ensure ledger/tasks/notes are never wiped out
+        function mergeLists(localList, incomingList) {
+            if (!incomingList || incomingList.length === 0) {
+                return localList; // Keep current localStorage data if incoming is empty
+            }
+            if (!localList || localList.length === 0) {
+                return incomingList; // Pull incoming data if local cache is empty
+            }
+            
+            const merged = [...localList];
+            incomingList.forEach(item => {
+                const idx = merged.findIndex(m => m.id === item.id || (m.title && m.title.trim() === item.title.trim()));
+                if (idx > -1) {
+                    // Merge/update item fields
+                    merged[idx] = { ...merged[idx], ...item };
+                } else {
+                    merged.push(item);
+                }
+            });
+            return merged;
+        }
+
+        function syncWithNativeIfAvailable() {
+            if (typeof AppSync !== 'undefined' && AppSync.postData) {
+                try {
+                    const payload = {
+                        lastUpdated: parseInt(localStorage.getItem('alofz_last_updated_time')) || Date.now(),
+                        tasks: tasks,
+                        notes: notes,
+                        transactions: transactions,
+                        events: events
+                    };
+                    AppSync.postData(JSON.stringify(payload));
+                    console.log("Web sync payload delivered to app!");
+                } catch (e) {
+                    console.error("Android bridge error: " + e.message);
+                }
+            }
+        }
+        window.syncWithNativeIfAvailable = syncWithNativeIfAvailable;
+
+        window.updateFromNative = function(jsonPayload) {
+            try {
+                const data = JSON.parse(jsonPayload);
+                let changed = false;
+
+                if (data.tasks !== undefined && JSON.stringify(data.tasks) !== JSON.stringify(tasks)) {
+                    tasks = data.tasks;
+                    localStorage.setItem('alofz_tasks', JSON.stringify(tasks));
+                    changed = true;
+                }
+                if (data.notes !== undefined && JSON.stringify(data.notes) !== JSON.stringify(notes)) {
+                    notes = data.notes;
+                    localStorage.setItem('alofz_notes', JSON.stringify(notes));
+                    changed = true;
+                }
+                const incomingTx = data.transactions !== undefined ? data.transactions : (data.ledger !== undefined ? data.ledger : undefined);
+                if (incomingTx !== undefined && JSON.stringify(incomingTx) !== JSON.stringify(transactions)) {
+                    transactions = incomingTx;
+                    localStorage.setItem('alofz_transactions', JSON.stringify(transactions));
+                    changed = true;
+                }
+                if (data.events !== undefined && JSON.stringify(data.events) !== JSON.stringify(events)) {
+                    events = data.events;
+                    localStorage.setItem('alofz_events', JSON.stringify(events));
+                    changed = true;
+                }
+
+                if (changed) {
+                    localStorage.setItem('alofz_last_updated_time', Date.now().toString());
+                    if (typeof renderTasks === 'function') renderTasks();
+                    if (typeof renderNotes === 'function') renderNotes();
+                    if (typeof renderTransactions === 'function' || typeof renderLedger === 'function') {
+                        if (typeof renderTransactions === 'function') renderTransactions();
+                        if (typeof renderLedger === 'function') renderLedger();
+                    }
+                    if (typeof renderCalendar === 'function') renderCalendar();
+                    updateStatsAndWidgets();
+                    console.log("Web loaded changes from native successfully!");
+                } else {
+                    console.log("No native changes detected, skipping web redraw to prevent buffering.");
+                }
+
+                console.log("Web interface updated and synchronized with native app!");
+            } catch (e) {
+                console.error("Native update exception: " + e.message);
+            }
+        };
+
+        window.updateFromNativeBase64 = function(base64Payload) {
+            try {
+                const decoded = atob(base64Payload);
+                let decodedUtf8 = decoded;
+                try {
+                    decodedUtf8 = decodeURIComponent(escape(decoded));
+                } catch(err) {}
+                window.updateFromNative(decodedUtf8);
+            } catch (e) {
+                console.error("Native Base64 decoding exception: " + e.message);
+            }
+        };
+
+        // Try to pull data immediately on load if AppSync is available
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof AppSync !== 'undefined' && AppSync.getData) {
+                try {
+                    const jsonData = AppSync.getData();
+                    if (jsonData) {
+                        window.updateFromNative(jsonData);
+                    }
+                } catch (e) {
+                    console.error("Failed to pull initial data from native: " + e.message);
+                }
+            }
+        });
+
+        function saveToStorage() {
+            const nowTime = Date.now();
+            localStorage.setItem('alofz_last_updated_time', nowTime.toString());
+            localStorage.setItem('alofz_tasks', JSON.stringify(tasks));
+            localStorage.setItem('alofz_notes', JSON.stringify(notes));
+            localStorage.setItem('alofz_transactions', JSON.stringify(transactions));
+            localStorage.setItem('alofz_events', JSON.stringify(events));
+            updateStatsAndWidgets();
+            syncWithNativeIfAvailable();
+            if (typeof AppSync === 'undefined') {
+                runSilentCloudSync();
+            }
+        }
+
+        function runSilentCloudSync() {
+            const rtdbUrl = localStorage.getItem('alofz_firebase_rtdb_url') || 'https://alofz-daily-default-rtdb.firebaseio.com/';
+            const syncPath = localStorage.getItem('alofz_firebase_sync_path') || 'aloofallu123_gmail_com';
+            const authSecret = localStorage.getItem('alofz_firebase_auth_secret') || '';
+
+            if (!rtdbUrl || !syncPath || (!rtdbUrl.includes("firebaseio.com") && !rtdbUrl.includes("firebasedatabase.app"))) {
+                return;
+            }
+
+            const cleanUrl = rtdbUrl.replace(/\/$/, "");
+            const cleanPath = syncPath.replace(/\//g, "");
+            let fetchUrl = `${cleanUrl}/${cleanPath}.json`;
+            if (authSecret) fetchUrl += `?auth=${authSecret}`;
+
+            fetch(fetchUrl)
+                .then(res => { if (res.ok) return res.json(); })
+                .then(cloudData => {
+                    let lastUpdatedLocal = parseInt(localStorage.getItem('alofz_last_updated_time')) || 0;
+                    let cloudLastUpdated = (cloudData && cloudData.lastUpdated) ? parseInt(cloudData.lastUpdated) : 0;
+
+                    if (cloudData && cloudLastUpdated > lastUpdatedLocal) {
+                        // Check if we have unsynced local content added on web that shouldn't be overwritten
+                        const localUnsyncedTasks = (tasks || []).filter(t => t.id > 2147483647);
+                        const localUnsyncedNotes = (notes || []).filter(n => n.id > 2147483647);
+                        const localUnsyncedTransactions = (transactions || []).filter(tx => tx.id > 2147483647);
+                        const localUnsyncedEvents = (events || []).filter(e => e.id > 2147483647);
+
+                        if (localUnsyncedTasks.length > 0 || localUnsyncedNotes.length > 0 || localUnsyncedTransactions.length > 0 || localUnsyncedEvents.length > 0) {
+                            if (cloudData.tasks !== undefined) tasks = [...cloudData.tasks, ...localUnsyncedTasks];
+                            if (cloudData.notes !== undefined) notes = [...cloudData.notes, ...localUnsyncedNotes];
+                            if (cloudData.transactions !== undefined) transactions = [...cloudData.transactions, ...localUnsyncedTransactions];
+                            else if (cloudData.ledger !== undefined) transactions = [...cloudData.ledger, ...localUnsyncedTransactions];
+                            if (cloudData.events !== undefined) events = [...cloudData.events, ...localUnsyncedEvents];
+
+                            const nowTime = Math.max(cloudLastUpdated, Date.now()) + 1000;
+                            localStorage.setItem('alofz_last_updated_time', nowTime.toString());
+                            localStorage.setItem('alofz_tasks', JSON.stringify(tasks));
+                            localStorage.setItem('alofz_notes', JSON.stringify(notes));
+                            localStorage.setItem('alofz_transactions', JSON.stringify(transactions));
+                            localStorage.setItem('alofz_events', JSON.stringify(events));
+
+                            const uploadPayload = {
+                                lastUpdated: nowTime,
+                                tasks: tasks,
+                                notes: notes,
+                                transactions: transactions,
+                                ledger: transactions,
+                                events: events
+                            };
+                            fetch(fetchUrl, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(uploadPayload)
+                            }).then(() => console.log("Merged silent cloud sync and pushed back successfully! ✅"));
+                        } else {
+                            // Standard overwrite
+                            if (cloudData.tasks !== undefined) tasks = cloudData.tasks;
+                            if (cloudData.notes !== undefined) notes = cloudData.notes;
+                            if (cloudData.transactions !== undefined) transactions = cloudData.transactions;
+                            else if (cloudData.ledger !== undefined) transactions = cloudData.ledger;
+                            if (cloudData.events !== undefined) events = cloudData.events;
+
+                            localStorage.setItem('alofz_last_updated_time', cloudLastUpdated.toString());
+                            localStorage.setItem('alofz_tasks', JSON.stringify(tasks));
+                            localStorage.setItem('alofz_notes', JSON.stringify(notes));
+                            localStorage.setItem('alofz_transactions', JSON.stringify(transactions));
+                            localStorage.setItem('alofz_events', JSON.stringify(events));
+                        }
+
+                        if (typeof renderTasks === 'function') renderTasks();
+                        if (typeof renderNotes === 'function') renderNotes();
+                        if (typeof renderTransactions === 'function') renderTransactions();
+                        if (typeof renderLedger === 'function') renderLedger();
+                        if (typeof renderCalendar === 'function') renderCalendar();
+                        updateStatsAndWidgets();
+                        console.log("Silent cloud sync pull/merge success!");
+                    } else if (!cloudData || lastUpdatedLocal > cloudLastUpdated) {
+                        // Local is newer - upload/backup silently
+                        const uploadPayload = {
+                            lastUpdated: lastUpdatedLocal,
+                            tasks: tasks,
+                            notes: notes,
+                            transactions: transactions,
+                            ledger: transactions,
+                            events: events
+                        };
+                        fetch(fetchUrl, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(uploadPayload)
+                        })
+                        .then(putRes => {
+                            if (putRes.ok) {
+                                console.log("Silent cloud sync push success!");
+                            }
+                        })
+                        .catch(err => console.error("Silent cloud push failed:", err));
+                    }
+                })
+                .catch(err => console.error("Silent sync fetch failed:", err));
+        }
+
+        // Initialize App Dashboard
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check native sync
+            if (typeof AppSync !== 'undefined' && AppSync.getData) {
+                try {
+                    const initialJson = AppSync.getData();
+                    if (initialJson) {
+                        const parsed = JSON.parse(initialJson);
+                        let lastUpdatedLocal = parseInt(localStorage.getItem('alofz_last_updated_time')) || 0;
+                        let nativeLastUpdated = parsed.lastUpdated ? parseInt(parsed.lastUpdated) : 0;
+                        
+                        if (nativeLastUpdated >= lastUpdatedLocal || lastUpdatedLocal === 0) {
+                            if (parsed.tasks) tasks = parsed.tasks;
+                            if (parsed.notes) notes = parsed.notes;
+                            if (parsed.transactions) transactions = parsed.transactions;
+                            if (parsed.events) events = parsed.events;
+                            
+                            localStorage.setItem('alofz_last_updated_time', nativeLastUpdated.toString());
+                            localStorage.setItem('alofz_tasks', JSON.stringify(tasks));
+                            localStorage.setItem('alofz_notes', JSON.stringify(notes));
+                            localStorage.setItem('alofz_transactions', JSON.stringify(transactions));
+                            localStorage.setItem('alofz_events', JSON.stringify(events));
+                        }
+                    }
+                } catch (e) {
+                    console.error("Failed to fetch native sync: " + e.message);
+                }
+            } else {
+                // Standalone Web Browser mode: trigger a silent, fast background pull from Firebase Cloud RTDB
+                const rtdbUrl = localStorage.getItem('alofz_firebase_rtdb_url') || 'https://alofz-daily-default-rtdb.firebaseio.com/';
+                const syncPath = localStorage.getItem('alofz_firebase_sync_path') || 'aloofallu123_gmail_com';
+                const authSecret = localStorage.getItem('alofz_firebase_auth_secret') || '';
+
+                if (rtdbUrl && syncPath && (rtdbUrl.includes("firebaseio.com") || rtdbUrl.includes("firebasedatabase.app"))) {
+                    const cleanUrl = rtdbUrl.replace(/\/$/, "");
+                    const cleanPath = syncPath.replace(/\//g, "");
+                    let fetchUrl = `${cleanUrl}/${cleanPath}.json`;
+                    if (authSecret) fetchUrl += `?auth=${authSecret}`;
+
+                    fetch(fetchUrl)
+                        .then(res => { if (res.ok) return res.json(); })
+                        .then(cloudData => {
+                            if (cloudData) {
+                                let lastUpdatedLocal = parseInt(localStorage.getItem('alofz_last_updated_time')) || 0;
+                                let cloudLastUpdated = cloudData.lastUpdated ? parseInt(cloudData.lastUpdated) : 0;
+
+                                if (cloudLastUpdated > lastUpdatedLocal) {
+                                    const localUnsyncedTasks = (tasks || []).filter(t => t.id > 2147483647);
+                                    const localUnsyncedNotes = (notes || []).filter(n => n.id > 2147483647);
+                                    const localUnsyncedTransactions = (transactions || []).filter(tx => tx.id > 2147483647);
+                                    const localUnsyncedEvents = (events || []).filter(e => e.id > 2147483647);
+
+                                    if (localUnsyncedTasks.length > 0 || localUnsyncedNotes.length > 0 || localUnsyncedTransactions.length > 0 || localUnsyncedEvents.length > 0) {
+                                        if (cloudData.tasks !== undefined) tasks = [...cloudData.tasks, ...localUnsyncedTasks];
+                                        if (cloudData.notes !== undefined) notes = [...cloudData.notes, ...localUnsyncedNotes];
+                                        if (cloudData.transactions || cloudData.ledger) {
+                                            transactions = [...(cloudData.transactions || cloudData.ledger), ...localUnsyncedTransactions];
+                                        }
+                                        if (cloudData.events !== undefined) events = [...cloudData.events, ...localUnsyncedEvents];
+
+                                        const nowTime = Math.max(cloudLastUpdated, Date.now()) + 1000;
+                                        localStorage.setItem('alofz_last_updated_time', nowTime.toString());
+                                        localStorage.setItem('alofz_tasks', JSON.stringify(tasks));
+                                        localStorage.setItem('alofz_notes', JSON.stringify(notes));
+                                        localStorage.setItem('alofz_transactions', JSON.stringify(transactions));
+                                        localStorage.setItem('alofz_events', JSON.stringify(events));
+
+                                        const uploadPayload = {
+                                            lastUpdated: nowTime,
+                                            tasks: tasks,
+                                            notes: notes,
+                                            transactions: transactions,
+                                            ledger: transactions,
+                                            events: events
+                                        };
+                                        fetch(fetchUrl, {
+                                            method: 'PUT',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify(uploadPayload)
+                                        }).then(() => console.log("Merged silent cloud pull and pushed back successfully! ✅"));
+                                    } else {
+                                        if (cloudData.tasks) tasks = cloudData.tasks;
+                                        if (cloudData.notes) notes = cloudData.notes;
+                                        if (cloudData.transactions || cloudData.ledger) {
+                                            transactions = cloudData.transactions || cloudData.ledger;
+                                        }
+                                        if (cloudData.events) events = cloudData.events;
+
+                                        localStorage.setItem('alofz_last_updated_time', cloudLastUpdated.toString());
+                                        localStorage.setItem('alofz_tasks', JSON.stringify(tasks));
+                                        localStorage.setItem('alofz_notes', JSON.stringify(notes));
+                                        localStorage.setItem('alofz_transactions', JSON.stringify(transactions));
+                                        localStorage.setItem('alofz_events', JSON.stringify(events));
+                                    }
+
+                                    if (typeof renderTasks === 'function') renderTasks();
+                                    if (typeof renderNotes === 'function') renderNotes();
+                                    if (typeof renderTransactions === 'function' || typeof renderLedger === 'function') {
+                                        if (typeof renderTransactions === 'function') renderTransactions();
+                                        if (typeof renderLedger === 'function') renderLedger();
+                                    }
+                                    if (typeof renderCalendar === 'function') renderCalendar();
+                                    updateStatsAndWidgets();
+                                    
+                                    const now = new Date();
+                                    const nowStr = now.toLocaleTimeString() + ", " + now.toLocaleDateString();
+                                    localStorage.setItem('alofz_last_sync', nowStr);
+                                    document.getElementById('syncLastTime').innerText = nowStr;
+                                    document.getElementById('syncStatusBadge').classList.remove('hidden');
+                                    console.log("Silent cloud pull sync loaded successfully! Cached data refreshed.");
+                                }
+                            }
+                        })
+                        .catch(err => console.log("Silent back sync failed:", err));
+                }
+            }
+
+            document.getElementById('syncUserEmail').innerText = 'aloofallu123@gmail.com';
+            document.getElementById('profileEmail').innerText = 'aloofallu123@gmail.com';
+            updateStatsAndWidgets();
+            switchTab('tasks');
+            
+            // Check any pending backup logs
+            const lastSync = localStorage.getItem('alofz_last_sync');
+            if (lastSync) {
+                document.getElementById('syncLastTime').innerText = lastSync;
+                document.getElementById('syncStatusBadge').classList.remove('hidden');
+            }
+
+            // Register automatic background poll/push flow every 10 seconds silently
+            setInterval(() => {
+                runSilentCloudSync();
+            }, 10000);
+        });
+
+        // Tab selection switcher
+        function switchTab(tabId) {
+            activeTab = tabId;
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tabContent-${tabId}`).classList.remove('hidden');
+
+            // Apply style weights to tab buttons
+            ['tasks', 'notes', 'ledger', 'calendar'].forEach(t => {
+                const btn = document.getElementById(`tabBtn-${t}`);
+                if (t === tabId) {
+                    btn.classList.add('bg-plum', 'text-white', 'border', 'border-plum/30');
+                    btn.classList.remove('text-plum-pale/60', 'hover:bg-plum-dark/30');
+                } else {
+                    btn.classList.remove('bg-plum', 'text-white', 'border', 'border-plum/30');
+                    btn.classList.add('text-plum-pale/60', 'hover:bg-plum-dark/30');
+                }
+            });
+
+            if (tabId === 'tasks') renderTasks();
+            if (tabId === 'notes') renderNotes();
+            if (tabId === 'ledger') renderLedger();
+            if (tabId === 'calendar') renderCalendar();
+        }
+
+        // Web status trackers
+        function updateStatsAndWidgets() {
+            // Task count
+            const doneTasks = tasks.filter(t => t.completed).length;
+            document.getElementById('tasksStat').innerText = `${doneTasks}/${tasks.length}`;
+            
+            // Note count
+            document.getElementById('notesStat').innerText = notes.length;
+
+            // Balance calculations
+            let incomeTotal = 0;
+            let expenseTotal = 0;
+            transactions.forEach(t => {
+                if (t.isIncome) incomeTotal += t.amount;
+                else expenseTotal += t.amount;
+            });
+            const balance = incomeTotal - expenseTotal;
+            
+            document.getElementById('totalBalanceBadge').innerText = `₹${Math.round(balance)}`;
+            document.getElementById('totalBalanceVal').innerText = `₹${balance.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('totalIncomeVal').innerText = `₹${incomeTotal.toLocaleString('en-IN')}`;
+            document.getElementById('totalExpenseVal').innerText = `₹${expenseTotal.toLocaleString('en-IN')}`;
+
+            // Sync visual panels
+            const pinIncome = document.getElementById('panelIncomeVal');
+            const pinExpense = document.getElementById('panelExpenseVal');
+            const healthVal = document.getElementById('panelHealthVal');
+            
+            if (pinIncome) pinIncome.innerText = `₹${incomeTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            if (pinExpense) pinExpense.innerText = `₹${expenseTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            if (healthVal) {
+                if (balance > 1500) {
+                    healthVal.innerText = 'Cozy Surplus 🌿';
+                    healthVal.className = 'text-xl font-bold font-display text-emerald-300';
+                } else if (balance >= 0) {
+                    healthVal.innerText = 'Stable Balanced ✔️';
+                    healthVal.className = 'text-xl font-bold font-display text-plum-pale';
+                } else {
+                    healthVal.innerText = 'Deficit Alerts ⚠️';
+                    healthVal.className = 'text-xl font-bold font-display text-red-400';
+                }
+            }
+        }
+
+        // ================= TASKS LIST FEATURE =================
+        function renderTasks() {
+            const container = document.getElementById('tasksListContainer');
+            container.innerHTML = '';
+
+            let filtered = tasks;
+            if (currentTaskFilter === 'today') {
+                filtered = tasks.filter(t => t.id % 2 === 1); // Mock today's schedule
+            } else if (currentTaskFilter === 'high') {
+                filtered = tasks.filter(t => t.priority === 'High');
+            } else if (currentTaskFilter === 'weekly') {
+                filtered = tasks.filter(t => (t.tag || t.category) === 'Routine');
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-plum-pale/40">
+                        <i class="fa-solid fa-clock-rotate-left text-3xl mb-3 block"></i>
+                        <p class="text-xs font-semibold">Relax, all tasks are checked off!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(task => {
+                const isChecked = task.completed;
+                const card = document.createElement('div');
+                card.className = `glass-panel p-4 rounded-xl flex items-start gap-2 transition-all duration-150 hover:bg-plum-dark/20 ${isChecked ? 'opacity-65 border-plum/10' : 'border-plum/25'}`;
+                card.setAttribute('draggable', 'true');
+                card.setAttribute('data-task-id', task.id);
+                
+                // Robust Fallbacks for Category / Tag and Notes / DetailNote
+                const taskTag = task.tag || task.category || 'Routine';
+                const taskNotes = task.notes || task.detailNote || '';
+
+                // Color badges depending on priorities
+                let priBadge = 'bg-plum-dark text-plum-pale';
+                if (task.priority === 'High') priBadge = 'bg-rose-950/80 text-rose-300 border border-rose-500/20';
+                if (task.priority === 'Low') priBadge = 'bg-blue-950/80 text-blue-300 border border-blue-500/20';
+
+                card.innerHTML = `
+                    <!-- Drag handle -->
+                    <div class="cursor-grab active:cursor-grabbing mt-1 text-plum-pale/30 hover:text-plum-pale transition select-none flex items-center justify-center h-5 w-4 shrink-0">
+                        <i class="fa-solid fa-grip-vertical text-[11px]"></i>
+                    </div>
+                    <button onclick="toggleTaskCompletion(${task.id})" class="mt-1 w-5 h-5 rounded-md border-2 ${isChecked ? 'bg-plum border-plum-pale flex items-center justify-center text-cream' : 'border-plum/60 hover:border-plum'} transition duration-100 shrink-0">
+                        ${isChecked ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                    </button>
+                    <div class="flex-1 space-y-1.5 min-w-0">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="text-xs font-bold ${isChecked ? 'line-through text-plum-pale/40' : 'text-white'} truncate">${task.title}</h4>
+                            <div class="flex gap-1 shrink-0">
+                                <span class="text-[9px] px-1.5 py-0.5 rounded-md font-bold uppercase ${priBadge}">${task.priority}</span>
+                                <span class="text-[9px] bg-plum-deep text-plum-pale/70 px-1.5 py-0.5 rounded-md font-black">#${taskTag.toUpperCase()}</span>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-plum-pale/60 tracking-wide line-clamp-2">${taskNotes || 'No notes loaded.'}</p>
+                        ${task.alertEnabled || task.hasReminder ? '<span class="text-[8px] text-coral font-bold bg-plum-deep px-1.5 py-0.5 rounded-full"><i class="fa-solid fa-bell"></i> Alert System Ready</span>' : ''}
+                    </div>
+                    <button onclick="deleteTask(${task.id})" class="text-plum-pale/40 hover:text-red-400 text-xs shrink-0 p-1 transition"><i class="fa-solid fa-trash-can"></i></button>
+                `;
+
+                // --- Drag and Drop API ---
+                card.addEventListener('dragstart', (e) => {
+                    draggedTaskId = task.id;
+                    card.classList.add('opacity-45', 'border-dashed', 'border-accent');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', task.id);
+                });
+
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('opacity-45', 'border-dashed', 'border-accent');
+                    document.querySelectorAll('.task-drag-over').forEach(el => el.classList.remove('task-drag-over', 'border-emerald-400', 'border-t-2', 'border-b-2'));
+                });
+
+                card.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    card.classList.add('border-emerald-400', 'task-drag-over');
+                });
+
+                card.addEventListener('dragleave', () => {
+                    card.classList.remove('border-emerald-400', 'task-drag-over');
+                });
+
+                card.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    card.classList.remove('border-emerald-400', 'task-drag-over');
+                    const srcId = parseInt(e.dataTransfer.getData('text/plain') || draggedTaskId, 10);
+                    if (srcId && srcId !== task.id) {
+                        const srcIdx = tasks.findIndex(t => t.id === srcId);
+                        const dstIdx = tasks.findIndex(t => t.id === task.id);
+                        if (srcIdx > -1 && dstIdx > -1) {
+                            const moved = tasks.splice(srcIdx, 1)[0];
+                            tasks.splice(dstIdx, 0, moved);
+                            saveToStorage();
+                            syncWithNativeIfAvailable();
+                            renderTasks();
+                        }
+                    }
+                });
+
+                // --- Touch/Swipe Reordering Support ---
+                let touchStartY = 0;
+                let isDraggingTouch = false;
+
+                card.addEventListener('touchstart', (e) => {
+                    const handle = e.target.closest('.cursor-grab') || e.target.closest('.fa-grip-vertical');
+                    if (!handle) return;
+                    const touch = e.touches[0];
+                    touchStartY = touch.clientY;
+                    isDraggingTouch = true;
+                    card.classList.add('scale-[1.03]', 'bg-plum-dark/40', 'z-55', 'shadow-2xl');
+                }, { passive: true });
+
+                card.addEventListener('touchend', () => {
+                    if (isDraggingTouch) {
+                        isDraggingTouch = false;
+                        card.classList.remove('scale-[1.03]', 'bg-plum-dark/40', 'z-55', 'shadow-2xl');
+                    }
+                });
+
+                card.addEventListener('touchmove', (e) => {
+                    if (!isDraggingTouch) return;
+                    const touch = e.touches[0];
+                    const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+                    const targetCard = targetEl?.closest('[data-task-id]');
+                    if (targetCard) {
+                        const targetId = parseInt(targetCard.getAttribute('data-task-id'), 10);
+                        if (targetId && targetId !== task.id) {
+                            const srcIdx = tasks.findIndex(t => t.id === task.id);
+                            const dstIdx = tasks.findIndex(t => t.id === targetId);
+                            if (srcIdx > -1 && dstIdx > -1) {
+                                const moved = tasks.splice(srcIdx, 1)[0];
+                                tasks.splice(dstIdx, 0, moved);
+                                saveToStorage();
+                                syncWithNativeIfAvailable();
+                                renderTasks();
+                            }
+                        }
+                    }
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function filterTasks(cat) {
+            currentTaskFilter = cat;
+            document.querySelectorAll('.task-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-plum', 'text-white', 'border', 'border-plum/30');
+                btn.classList.add('text-plum-pale', 'hover:bg-plum-dark/30');
+            });
+            event.target.classList.add('bg-plum', 'text-white', 'border', 'border-plum/30');
+            renderTasks();
+        }
+
+        function toggleTaskCompletion(id) {
+            tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+            saveToStorage();
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            saveToStorage();
+            renderTasks();
+        }
+
+        function openAddTaskModal() {
+            document.getElementById('taskIdField').value = '';
+            document.getElementById('taskTitleField').value = '';
+            document.getElementById('taskDetailField').value = '';
+            document.getElementById('taskPriorityField').value = 'Medium';
+            document.getElementById('taskTagField').value = 'Routine';
+            document.getElementById('taskAlertCheck').checked = false;
+            document.getElementById('taskModal').classList.remove('hidden');
+        }
+
+        function closeTaskModal() {
+            document.getElementById('taskModal').classList.add('hidden');
+        }
+
+        function handleSaveTask(event) {
+            event.preventDefault();
+            const id = document.getElementById('taskIdField').value;
+            const title = document.getElementById('taskTitleField').value;
+            const notesVal = document.getElementById('taskDetailField').value;
+            const priority = document.getElementById('taskPriorityField').value;
+            const tag = document.getElementById('taskTagField').value;
+            const alertEnabled = document.getElementById('taskAlertCheck').checked;
+
+            if (id) {
+                // Edit (not used directly in sidebar shortcuts for simplicity)
+            } else {
+                tasks.push({
+                    id: Date.now(),
+                    title,
+                    notes: notesVal,
+                    priority,
+                    tag,
+                    completed: false,
+                    alertEnabled
+                });
+            }
+
+            if (alertEnabled) {
+                // Trigger simulated reminder popup after 5 seconds to represent custom AlarmManager tests!
+                setTimeout(() => {
+                    alert(`🌸 Alofz Cozy Alert!\n\nTask Scheduled: "${title}" is ready and waiting for checkoff!`);
+                }, 5000);
+            }
+
+            saveToStorage();
+            closeTaskModal();
+            renderTasks();
+        }
+
+
+        // ================= NOTES CORKBOARD FEATURE =================
+        function renderNotes() {
+            const container = document.getElementById('notesGridContainer');
+            container.innerHTML = '';
+
+            if (notes.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-plum-pale/40">
+                        <i class="fa-regular fa-folder-open text-4xl mb-4 block animate-bounce"></i>
+                        <p class="text-sm font-semibold">Corkboard empty. Create your first sticky note!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            notes.forEach(note => {
+                const card = document.createElement('div');
+                const noteColor = note.colorHex || '#FFFFC5CB';
+                card.style.backgroundColor = noteColor;
+                card.style.color = '#1D192B';
+                // 3D premium card classes
+                card.className = "p-6 rounded-2xl relative shadow-xl cursor-pointer transform hover:-translate-y-2 transition-all duration-300 border border-black/10 mt-4";
+                card.onclick = () => openNoteDetail(note.id);
+
+                // Add physical pushpin decoration with randomized angle
+                const pushpinDiv = document.createElement('div');
+                pushpinDiv.className = "pushpin";
+                pushpinDiv.style.backgroundColor = noteColor === '#FFFFC5CB' ? '#FF4224' : '#E25C80';
+                card.appendChild(pushpinDiv);
+
+                // Support attachments indicators
+                const hasAttach = note.imageUris && note.imageUris.trim().length > 0;
+                let attachBadge = '';
+                if (hasAttach) {
+                    const cleanUris = note.imageUris.trim();
+                    if (cleanUris.startsWith('{')) {
+                        try {
+                            const parsed = JSON.parse(cleanUris);
+                            const attachmentsList = parsed.attachments || [];
+                            const badgesCreated = [];
+                            attachmentsList.forEach(item => {
+                                if (item.type === "sketch" && !badgesCreated.includes("sketch")) {
+                                    attachBadge += '<span class="bg-[#242112] text-amber-300 border border-amber-500/20 text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 shadow-sm"><i class="fa-solid fa-paintbrush"></i> Sketch</span>';
+                                    badgesCreated.push("sketch");
+                                } else if ((item.type === "voice" || item.type === "audio") && !badgesCreated.includes("voice")) {
+                                    attachBadge += '<span class="bg-emerald-950 text-emerald-300 border border-emerald-500/20 text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 shadow-sm"><i class="fa-solid fa-microphone animate-pulse"></i> Voice</span>';
+                                    badgesCreated.push("voice");
+                                } else if (item.type === "video" && !badgesCreated.includes("video")) {
+                                    attachBadge += '<span class="bg-[#121424] text-indigo-300 border border-indigo-500/20 text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 shadow-sm"><i class="fa-solid fa-play"></i> Video</span>';
+                                    badgesCreated.push("video");
+                                } else if (item.type === "image" && !badgesCreated.includes("image")) {
+                                    attachBadge += '<span class="bg-[#42243C] text-[#ffc8d5] border border-plum/30 text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 shadow-sm"><i class="fa-solid fa-image"></i> Image</span>';
+                                    badgesCreated.push("image");
+                                } else if (!badgesCreated.includes("file")) {
+                                    attachBadge += `<span class="bg-[#1a2d59] text-[#7da3ff] border border-[#3e66bb]/20 text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 shadow-sm"><i class="fa-solid fa-file-invoice"></i> Doc</span>`;
+                                    badgesCreated.push("file");
+                                }
+                            });
+                            
+                            if (parsed.checklist && parsed.checklist.length > 0) {
+                                const checkedCount = parsed.checklist.filter(c => c.isChecked).length;
+                                attachBadge += `<span class="bg-black/20 text-cream text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 border border-black/10"><i class="fa-solid fa-list-check"></i> ${checkedCount}/${parsed.checklist.length} Tasks</span>`;
+                            }
+                        } catch (e) {
+                            attachBadge = '<span class="bg-[#42243C] text-[#ffc8d5] border border-plum/30 text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 shadow-sm"><i class="fa-solid fa-paperclip"></i> Rich Attachment</span>';
+                        }
+                    } else {
+                        if (cleanUris.startsWith('data:audio') || cleanUris.includes('.3gp') || cleanUris.includes('audio_note_')) {
+                            attachBadge = '<span class="bg-emerald-950 text-emerald-300 border border-emerald-500/20 text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 shadow-sm"><i class="fa-solid fa-microphone"></i> Voice Demo</span>';
+                        } else if (cleanUris.startsWith('data:application') || cleanUris.includes('.pdf') || cleanUris.includes('.txt')) {
+                            attachBadge = '<span class="bg-[#1a2d59] text-[#7da3ff] border border-[#3e66bb]/20 text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 shadow-sm"><i class="fa-solid fa-file-invoice"></i> PDF/Doc Document</span>';
+                        } else {
+                            attachBadge = '<span class="bg-[#42243C] text-[#ffc8d5] border border-plum/30 text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 shadow-sm"><i class="fa-solid fa-image"></i> Styled Image</span>';
+                        }
+                    }
+                }
+
+                const contentExcerpt = note.content ? parsePlainExcerpt(note.content) : 'Empty text...';
+
+                let codeBadge = '';
+                if (note.isCode) {
+                    codeBadge = '<span class="bg-indigo-950 text-indigo-300 border border-indigo-500/20 text-[9px] px-2 py-0.5 rounded font-bold inline-flex items-center gap-1 mt-2 shadow-sm"><i class="fa-solid fa-code"></i> Code</span>';
+                }
+
+                const contentContainer = document.createElement('div');
+                contentContainer.className = "space-y-3 pt-2";
+                contentContainer.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-[9px] bg-black/10 px-2.5 py-0.5 rounded-full font-black text-plum-dark/95 border border-black/5">#${note.tag.toUpperCase()}</span>
+                        <span class="text-[9px] opacity-60 font-semibold uppercase tracking-wider">Aloof Card</span>
+                    </div>
+                    <h4 class="text-xs font-black font-display truncate pr-4 text-plum-deep uppercase tracking-wide border-b border-black/5 pb-1">${note.title}</h4>
+                    <p class="text-xs font-semibold text-plum-deep/80 line-clamp-3 leading-relaxed whitespace-pre-wrap">${contentExcerpt}</p>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        ${codeBadge}
+                        ${attachBadge}
+                    </div>
+                `;
+                card.appendChild(contentContainer);
+                container.appendChild(card);
+            });
+        }
+
+        // Parse excerpt for preview without markdown syntax tags
+        function parsePlainExcerpt(text) {
+            return text.replace(/\*\*|`|_/g, '').substring(0, 100);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function copyTextToClipboard(base64Str) {
+            try {
+                const text = decodeURIComponent(escape(atob(base64Str)));
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Code copied to clipboard! 📋');
+                }).catch(err => {
+                    const el = document.createElement('textarea');
+                    el.value = text;
+                    document.body.appendChild(el);
+                    el.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(el);
+                    alert('Code copied to clipboard! 📋');
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // Live Markup Parser
+        function parseMarkup(text) {
+            if (!text) return '';
+            
+            // Safe escape
+            let val = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            // Process line-by-line first for block-level elements like Checklists, Quotes and Tables
+            let lines = val.split('\n');
+            let insideTable = false;
+            let tableRows = [];
+            let processedLines = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+
+                // 1. Markdown Tables
+                if (line.startsWith('|') && line.endsWith('|')) {
+                    if (!insideTable) {
+                        insideTable = true;
+                        tableRows = [];
+                    }
+                    // Extract columns
+                    let cols = line.split('|').map(c => c.trim()).filter((c, idx, arr) => idx > 0 && idx < arr.length - 1);
+                    if (line.includes('---')) {
+                        // Divisor row, skip
+                        continue;
+                    }
+                    tableRows.push(cols);
+                    continue;
+                } else {
+                    if (insideTable) {
+                        // Render full table
+                        let tableHtml = '<div class="overflow-x-auto my-3"><table class="min-w-full divide-y divide-purple-950/40 border border-purple-950/20 text-xs text-left bg-purple-900/10 rounded-xl">';
+                        tableRows.forEach((row, rIdx) => {
+                            if (rIdx === 0) {
+                                tableHtml += '<thead class="bg-black/30 text-accent font-bold uppercase tracking-wider"><tr>';
+                                row.forEach(col => { tableHtml += `<th class="px-3 py-2 border-b border-purple-950/10">${col}</th>`; });
+                                tableHtml += '</tr></thead><tbody class="divide-y divide-purple-950/10">';
+                            } else {
+                                tableHtml += '<tr class="hover:bg-purple-950/10 transition-colors"> ';
+                                row.forEach(col => { tableHtml += `<td class="px-3 py-2 text-plum-pale/90">${col}</td>`; });
+                                tableHtml += '</tr>';
+                            }
+                        });
+                        tableHtml += '</tbody></table></div>';
+                        processedLines.push(tableHtml);
+                        insideTable = false;
+                    }
+                }
+
+                // 2. Blockquotes
+                if (line.startsWith('&gt;')) {
+                    let content = line.substring(4).trim();
+                    processedLines.push(`<blockquote class="border-l-4 border-accent bg-plum-dark/20 pl-4 py-2 my-2 italic text-plum-pale/80 font-serif">"${content}"</blockquote>`);
+                    continue;
+                }
+
+                // 3. Audio/Voice memos
+                if (line.includes('[audio](') || line.includes('audio_note_')) {
+                    processedLines.push(`<div class="bg-emerald-950/30 border border-emerald-500/20 rounded-xl p-3 my-2 flex items-center gap-3 text-xs text-emerald-300 font-bold"><i class="fa-solid fa-microphone text-emerald-400 text-lg animate-pulse"></i> <div><p class="font-bold">Sync Voice Recording</p><p class="text-[10px] text-emerald-300/60 font-medium">Synced Cloud Audio Capture</p></div></div>`);
+                    continue;
+                }
+
+                // 4. Checklist Items
+                if (line.startsWith('[ ]') || line.startsWith('- [ ]')) {
+                    let clean = line.replace(/^-\s*\[\s*\]|^\[\s*\]/, '').trim();
+                    processedLines.push(`<div class="flex items-center gap-2.5 my-1.5 text-zinc-300"><i class="fa-regular fa-square text-accent text-sm"></i> <span>${clean}</span></div>`);
+                    continue;
+                }
+                if (line.startsWith('[x]') || line.startsWith('- [x]') || line.startsWith('[X]') || line.startsWith('- [X]')) {
+                    let clean = line.replace(/^-\s*\[\s*[xX]\s*\]|^\[\s*[xX]\s*\]/, '').trim();
+                    processedLines.push(`<div class="flex items-center gap-2.5 my-1.5 text-emerald-400 font-medium"><i class="fa-regular fa-square-check text-emerald-400 text-sm"></i> <span class="line-through text-slate-400 opacity-75">${clean}</span></div>`);
+                    continue;
+                }
+
+                processedLines.push(line);
+            }
+
+            // If table ended on last line
+            if (insideTable) {
+                let tableHtml = '<div class="overflow-x-auto my-3"><table class="min-w-full divide-y divide-purple-950/40 border border-purple-950/20 text-xs text-left bg-purple-900/10 rounded-xl">';
+                tableRows.forEach((row, rIdx) => {
+                    if (rIdx === 0) {
+                        tableHtml += '<thead class="bg-black/30 text-accent font-bold uppercase tracking-wider"><tr>';
+                        row.forEach(col => { tableHtml += `<th class="px-3 py-2 border-b border-purple-950/10">${col}</th>`; });
+                        tableHtml += '</tr></thead><tbody class="divide-y divide-purple-950/10">';
+                    } else {
+                        tableHtml += '<tr class="hover:bg-purple-950/10 transition-colors">';
+                        row.forEach(col => { tableHtml += `<td class="px-3 py-2">${col}</td>`; });
+                        tableHtml += '</tr>';
+                    }
+                });
+                tableHtml += '</tbody></table></div>';
+                processedLines.push(tableHtml);
+            }
+
+            let joined = processedLines.join('\n');
+
+            // 5. Bold styling: **text** -> <strong>text</strong>
+            joined = joined.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
+            
+            // 6. Italic styling: _text_ -> <em>text</em>
+            joined = joined.replace(/_(.*?)_/g, '<em class="italic text-plum-pale/80">$1</em>');
+
+            // 7. Underline formatting: ~text~ -> <u>text</u>
+            joined = joined.replace(/~(.*?)~/g, '<span class="underline text-peach">$1</span>');
+
+            // 8. Strikethrough formatting: ~~text~~ -> <del>text</del>
+            joined = joined.replace(/~~(.*?)~~/g, '<del class="line-through opacity-60 text-slate-400">$1</del>');
+
+            // 9. Monospace code: `text` -> <code>text</code>
+            joined = joined.replace(/`(.*?)`/g, '<code class="bg-black/30 px-1.5 py-0.5 rounded font-mono border border-plum/30 text-amber-300">$1</code>');
+
+            // 10. Dynamic links: [text](href) -> <a href="href" class="text-accent underline font-bold" target="_blank">$1 <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i></a>');
+            joined = joined.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-pink-300 ring-offset-2 hover:underline font-bold" target="_blank">$1 <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i></a>');
+
+            return joined;
+        }
+
+        function updateAttachmentUI(val) {
+            const field = document.getElementById('noteAttachmentField');
+            if (!field) return;
+            field.value = val;
+            
+            const visualText = document.getElementById('noteAttachmentVisualText');
+            const clearBtn = document.getElementById('noteAttachmentClearBtn');
+            if (!visualText || !clearBtn) return;
+            
+            if (val && val.trim().length > 0) {
+                clearBtn.classList.remove('hidden');
+                const clean = val.trim();
+                if (clean.startsWith('data:image')) {
+                    visualText.innerText = "🖼️ [Attached Base64 Photo Stream]";
+                } else if (clean.startsWith('data:audio') || clean.includes('audio_note_')) {
+                    visualText.innerText = "🎙️ [Attached Audio/Voice Recording]";
+                } else if (clean.startsWith('data:application') || clean.includes('.pdf')) {
+                    visualText.innerText = "📄 [Attached PDF/Doc Document]";
+                } else {
+                    visualText.innerText = clean; // Show the URL
+                }
+            } else {
+                visualText.innerText = "No attachment added";
+                clearBtn.classList.add('hidden');
+            }
+        }
+        
+        function clearNoteAttachment() {
+            updateAttachmentUI('');
+            document.getElementById('webFileName').innerText = 'No file chosen';
+            document.getElementById('webFilePicker').value = '';
+        }
+
+        function handleWebFileSelected(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById('webFileName').innerText = file.name;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64 = e.target.result;
+                updateAttachmentUI(base64);
+                console.log("Web file converted to base64 stream successfully!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function openAddNoteModal() {
+            document.getElementById('noteIdField').value = '';
+            document.getElementById('noteTitleField').value = '';
+            document.getElementById('noteContentField').value = '';
+            document.getElementById('noteColorField').value = '#FFFFC5CB';
+            document.getElementById('noteTagField').value = 'Thoughts';
+            document.getElementById('noteIsCodeField').checked = false;
+            updateAttachmentUI('');
+
+            lastSelectionStart = 0;
+            lastSelectionEnd = 0;
+
+            // Setup sizes (spacious max-w-lg)
+            const surf = document.getElementById('noteModalSurface');
+            surf.className = "glass-panel w-full max-w-lg p-6 rounded-2xl border-2 border-plum/40 animate-scale-up text-cream space-y-4";
+            document.getElementById('noteBackBtn').className = "hidden";
+
+            // Default to edit view
+            document.getElementById('noteReadView').classList.add('hidden');
+            document.getElementById('noteEditView').classList.remove('hidden');
+            document.getElementById('noteModal').classList.remove('hidden');
+        }
+
+        // Scale and translate sketch vector paths to fit canvas view nicely
+        function drawSketchToCanvas(sketchStr, canvas) {
+            if (!sketchStr || !sketchStr.startsWith('sketch://')) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const payload = sketchStr.substring(9);
+            if (!payload.trim()) return;
+            const pathsRaw = payload.split("||");
+            
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            const paths = [];
+
+            pathsRaw.forEach(pathRaw => {
+                try {
+                    const parts = pathRaw.split("|");
+                    if (parts.length >= 3) {
+                        const color = parts[0];
+                        const lineWidth = parseFloat(parts[1]) || 5;
+                        const pts = parts[2].split(";").map(p => {
+                            const coords = p.split(",");
+                            if (coords.length === 2) {
+                                const x = parseFloat(coords[0]);
+                                const y = parseFloat(coords[1]);
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                                return { x, y };
+                            }
+                            return null;
+                        }).filter(p => p !== null);
+                        if (pts.length > 0) {
+                            paths.push({ color, lineWidth, pts });
+                        }
+                    }
+                } catch(e) {}
+            });
+
+            if (paths.length === 0) return;
+
+            const pad = 15;
+            const sketchWidth = (maxX - minX) || 1;
+            const sketchHeight = (maxY - minY) || 1;
+            
+            const targetW = canvas.width - (pad * 2);
+            const targetH = canvas.height - (pad * 2);
+            
+            const scale = Math.min(targetW / sketchWidth, targetH / sketchHeight, 1.5);
+            const offsetX = pad + (targetW - sketchWidth * scale) / 2 - minX * scale;
+            const offsetY = pad + (targetH - sketchHeight * scale) / 2 - minY * scale;
+
+            paths.forEach(path => {
+                if (path.pts.length > 1) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = path.color;
+                    ctx.lineWidth = Math.max(1.5, path.lineWidth * scale);
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    
+                    ctx.moveTo(path.pts[0].x * scale + offsetX, path.pts[0].y * scale + offsetY);
+                    for (let i = 1; i < path.pts.length; i++) {
+                        ctx.lineTo(path.pts[i].x * scale + offsetX, path.pts[i].y * scale + offsetY);
+                    }
+                    ctx.stroke();
+                } else if (path.pts.length === 1) {
+                    ctx.beginPath();
+                    ctx.fillStyle = path.color;
+                    ctx.arc(path.pts[0].x * scale + offsetX, path.pts[0].y * scale + offsetY, Math.max(1.5, path.lineWidth * scale / 2), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+
+        let activeNoteId = null;
+
+        function openNoteDetail(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+
+            activeNoteId = note.id;
+            document.getElementById('noteIdField').value = note.id;
+            document.getElementById('noteTagPill').innerText = `#${note.tag.toUpperCase()}`;
+            document.getElementById('noteReadTitle').innerText = note.title;
+            
+            // Parse custom syntax real-time markup formatting
+            if (note.isCode) {
+                document.getElementById('noteReadContent').innerHTML = `
+                    <div class="relative bg-zinc-950 font-mono text-xs text-teal-300 p-4 rounded-xl border border-zinc-800 whitespace-pre overflow-x-auto min-h-[100px] leading-relaxed mt-2 mb-2 select-text">
+                        <button type="button" onclick="copyTextToClipboard('${btoa(unescape(encodeURIComponent(note.content || '')))}')" class="absolute top-2 right-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white px-2.5 py-1 rounded text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition select-none z-10 border border-zinc-700">
+                            <i class="fa-solid fa-copy"></i> Copy
+                        </button>
+                        <code>${escapeHtml(note.content || '')}</code>
+                    </div>
+                `;
+            } else {
+                document.getElementById('noteReadContent').innerHTML = parseMarkup(note.content || '');
+            }
+
+            // Attachment rendering
+            const hasAttachment = note.imageUris && note.imageUris.trim().length > 0;
+            const surf = document.getElementById('noteModalSurface');
+            const bgBtn = document.getElementById('noteBackBtn');
+
+            // Reset visibilities
+            document.getElementById('noteReadImg').classList.add('hidden');
+            document.getElementById('noteReadAudioContainer').classList.add('hidden');
+            document.getElementById('noteReadAudio').src = "";
+            document.getElementById('noteReadDocCard').classList.add('hidden');
+            
+            const structContainer = document.getElementById('noteReadStructuredContainer');
+            if (structContainer) {
+                structContainer.classList.add('hidden');
+                structContainer.innerHTML = '';
+            }
+
+            if (hasAttachment) {
+                // OPEN IN PROFESSIONAL FULL SCREEN FOR RICH DOCUMENT/IMAGE VIEW!
+                surf.className = "glass-panel w-full h-full max-w-full p-6 md:p-8 rounded-none border-0 overflow-y-auto custom-scroll text-cream space-y-6 flex flex-col justify-between";
+                bgBtn.className = "inline-flex items-center gap-1 bg-plum-dark/40 border border-plum/30 px-3 py-1.5 rounded-lg text-xs font-bold text-plum-pale transition";
+                
+                document.getElementById('noteReadAttachment').classList.remove('hidden');
+                
+                const uri = note.imageUris.trim();
+                
+                if (uri.startsWith('{')) {
+                    // STRUCTURED ATTACHMENT LIST JSON!
+                    try {
+                        const parsed = JSON.parse(uri);
+                        const attachmentsList = parsed.attachments || [];
+                        const checklistList = parsed.checklist || [];
+                        
+                        if (attachmentsList.length > 0) {
+                            structContainer.classList.remove('hidden');
+                            attachmentsList.forEach(item => {
+                                const attachDiv = document.createElement('div');
+                                attachDiv.className = "w-full p-3 bg-black/20 border border-plum/20 rounded-xl overflow-hidden relative";
+                                
+                                if (item.type === "image") {
+                                    attachDiv.innerHTML = `
+                                        <div class="space-y-1.5">
+                                            <span class="text-[9px] text-[#ffc8d5] font-black uppercase tracking-wider block"><i class="fa-solid fa-image"></i> Image Card Attachment</span>
+                                            <img src="${item.uri}" alt="${item.label || 'Attached Image'}" class="w-full max-h-56 object-contain rounded-lg">
+                                        </div>
+                                    `;
+                                } else if (item.type === "voice" || item.type === "audio") {
+                                    attachDiv.innerHTML = `
+                                        <div class="space-y-2">
+                                            <span class="text-[9px] text-emerald-300 font-black uppercase tracking-wider block"><i class="fa-solid fa-microphone animate-pulse"></i> Voice Note Synced</span>
+                                            <audio src="${item.uri}" controls class="w-full max-h-12"></audio>
+                                        </div>
+                                    `;
+                                } else if (item.type === "video") {
+                                    attachDiv.innerHTML = `
+                                        <div class="space-y-2">
+                                            <span class="text-[9px] text-indigo-300 font-black uppercase tracking-wider block"><i class="fa-solid fa-play"></i> Video Record Preview</span>
+                                            <video src="${item.uri}" controls class="w-full max-h-[220px] rounded-lg bg-black/50 w-full"></video>
+                                        </div>
+                                    `;
+                                } else if (item.type === "sketch") {
+                                    const canvasId = 'sketch_' + item.id;
+                                    attachDiv.innerHTML = `
+                                        <div class="space-y-2">
+                                            <span class="text-[9px] text-amber-300 font-black uppercase tracking-wider block"><i class="fa-solid fa-paintbrush"></i> Cozy Canvas Sketch Drawing</span>
+                                            <canvas id="${canvasId}" width="400" height="240" class="w-full h-48 bg-[#F9F6EE] border border-[#E2DDD1] rounded-lg"></canvas>
+                                        </div>
+                                    `;
+                                    structContainer.appendChild(attachDiv);
+                                    
+                                    // Delay to draw sketch vector coords properly on DOM
+                                    setTimeout(() => {
+                                        const canvas = document.getElementById(canvasId);
+                                        if (canvas) drawSketchToCanvas(item.uri, canvas);
+                                    }, 80);
+                                    return;
+                                } else {
+                                    const encodedDl = item.uri.startsWith('data:') ? 
+                                        `href="${item.uri}" download="${item.label || 'file_attachment'}"` : 
+                                        (typeof AppSync !== 'undefined' && AppSync.openFile ? 
+                                            `href="javascript:void(0);" onclick="AppSync.openFile('${item.uri.replace(/'/g, "\\'")}')"` : 
+                                            `href="javascript:void(0);" onclick="alert('This attachment is stored locally on your Android device storage (${item.uri.split('/').pop()}). To view or download it, please open and view this note in the Alofz Daily Android App.')"`
+                                        );
+                                    attachDiv.innerHTML = `
+                                        <div class="flex items-center justify-between gap-3 text-xs">
+                                            <div class="flex items-center gap-2.5">
+                                                <i class="fa-solid fa-file-invoice text-xl text-accent"></i>
+                                                <div>
+                                                    <p class="font-bold text-cream truncate max-w-[150px]">${item.label || 'Attached Document File'}</p>
+                                                    <p class="text-[8px] text-plum-pale/50">Synced & verified offline</p>
+                                                </div>
+                                            </div>
+                                            <a ${encodedDl} class="bg-plum/85 hover:bg-plum text-cream px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest"><i class="fa-solid fa-download"></i> Save</a>
+                                        </div>
+                                    `;
+                                }
+                                structContainer.appendChild(attachDiv);
+                            });
+                        }
+                        
+                        // Render Checklists
+                        if (checklistList.length > 0) {
+                            const chkDiv = document.createElement('div');
+                            chkDiv.className = "space-y-1.5 pt-2 border-t border-plum/20 mt-3";
+                            let chkHtml = '<span class="text-[9px] text-plum-pale font-black uppercase tracking-wider block">Checked Lists:</span>';
+                            checklistList.forEach(chk => {
+                                const checkedIcon = chk.isChecked ? '<i class="fa-regular fa-square-check text-emerald-300"></i>' : '<i class="fa-regular fa-square"></i>';
+                                const lineClass = chk.isChecked ? 'line-through opacity-50 text-plum-pale/60 font-semibold' : 'font-semibold text-cream';
+                                chkHtml += `
+                                    <div class="flex items-center gap-2 text-xs py-0.5 ${lineClass}">
+                                        ${checkedIcon}
+                                        <span>${chk.text}</span>
+                                    </div>
+                                `;
+                            });
+                            chkDiv.innerHTML = chkHtml;
+                            document.getElementById('noteReadContent').appendChild(chkDiv);
+                        }
+                    } catch (e) {
+                        console.error("Parsed error inside structured container: ", e);
+                    }
+                } else {
+                    // Original legacy individual strings:
+                    if (uri.startsWith('data:audio') || uri.includes('.3gp') || uri.includes('.wav') || uri.includes('audio_note_')) {
+                        // Audio Recording sync
+                        document.getElementById('noteReadAudioContainer').classList.remove('hidden');
+                        document.getElementById('noteReadAudio').src = uri;
+                    } else if (uri.startsWith('data:application') || uri.includes('.pdf') || uri.includes('.txt') || uri.includes('.docx')) {
+                        // General Documents sync
+                        document.getElementById('noteReadDocCard').classList.remove('hidden');
+                        document.getElementById('noteReadDocName').innerText = note.title + " Attached Document File";
+                    } else {
+                        // Styled Image rendering
+                        document.getElementById('noteReadImg').classList.remove('hidden');
+                        document.getElementById('noteReadImg').src = uri;
+                    }
+                }
+            } else {
+                // COZY TEXT-ONLY NOTES REMAIN AS BEAUTIFUL POPUP DIALOGS!
+                surf.className = "glass-panel w-full max-w-md p-6 rounded-2xl border-2 border-plum/40 animate-scale-up text-cream space-y-4";
+                bgBtn.className = "hidden";
+                document.getElementById('noteReadAttachment').classList.add('hidden');
+            }
+
+            // Defaults
+            document.getElementById('noteReadView').classList.remove('hidden');
+            document.getElementById('noteEditView').classList.add('hidden');
+            document.getElementById('noteModal').classList.remove('hidden');
+        }
+
+        function closeNoteModal() {
+            document.getElementById('noteModal').classList.add('hidden');
+        }
+
+        function toggleNoteEdit() {
+            const id = document.getElementById('noteIdField').value;
+            const note = notes.find(n => n.id == id);
+            if (!note) return;
+
+            // Load edit forms
+            document.getElementById('noteTitleField').value = note.title;
+            document.getElementById('noteContentField').value = note.content;
+            document.getElementById('noteColorField').value = note.colorHex || '#FFFFC5CB';
+            document.getElementById('noteTagField').value = note.tag || 'Thoughts';
+            document.getElementById('noteIsCodeField').checked = !!note.isCode;
+            // Extract first attachment URI if it's a structured JSON
+            let attachmentVal = note.imageUris || '';
+            if (attachmentVal.trim().startsWith('{') || attachmentVal.trim().startsWith('[')) {
+                try {
+                    const parsed = JSON.parse(attachmentVal);
+                    const list = parsed.attachments || [];
+                    if (list.length > 0) {
+                        attachmentVal = list[0].uri;
+                    } else {
+                        attachmentVal = '';
+                    }
+                } catch (e) {
+                    // Fallback to raw value
+                }
+            }
+            updateAttachmentUI(attachmentVal);
+
+            lastSelectionStart = note.content ? note.content.length : 0;
+            lastSelectionEnd = note.content ? note.content.length : 0;
+
+            // Setup dialog representation sizes during edit mode for easy entries
+            const surf = document.getElementById('noteModalSurface');
+            surf.className = "glass-panel w-full max-w-lg p-6 rounded-2xl border-2 border-plum/40 animate-scale-up text-cream space-y-4";
+            document.getElementById('noteBackBtn').className = "hidden";
+
+            document.getElementById('noteReadView').classList.add('hidden');
+            document.getElementById('noteEditView').classList.remove('hidden');
+        }
+
+        let lastSelectionStart = 0;
+        let lastSelectionEnd = 0;
+
+        function updateSelectionTrack() {
+            const textarea = document.getElementById('noteContentField');
+            if (textarea) {
+                lastSelectionStart = textarea.selectionStart;
+                lastSelectionEnd = textarea.selectionEnd;
+            }
+        }
+
+        function insertSyntax(before, after) {
+            const textarea = document.getElementById('noteContentField');
+            if (!textarea) return;
+            const start = lastSelectionStart !== undefined ? lastSelectionStart : textarea.selectionStart;
+            const end = lastSelectionEnd !== undefined ? lastSelectionEnd : textarea.selectionEnd;
+            const text = textarea.value;
+            const selectedText = text.substring(start, end);
+            
+            const replacement = before + selectedText + after;
+            textarea.value = text.substring(0, start) + replacement + text.substring(end);
+            
+            textarea.focus();
+            textarea.selectionStart = start + before.length;
+            textarea.selectionEnd = start + before.length + selectedText.length;
+
+            lastSelectionStart = textarea.selectionStart;
+            lastSelectionEnd = textarea.selectionEnd;
+        }
+
+        function attachDemoDoc() {
+            // Load beautiful mock workspace document
+            updateAttachmentUI('https://images.unsplash.com/photo-1554415707-6e8cfc93fe23?auto=format&fit=crop&w=600&q=80');
+        }
+
+        function deleteActiveNote() {
+            if (!activeNoteId) return;
+            notes = notes.filter(n => n.id !== activeNoteId);
+            saveToStorage();
+            closeNoteModal();
+            renderNotes();
+        }
+
+        function handleSaveNote(event) {
+            event.preventDefault();
+            const id = document.getElementById('noteIdField').value;
+            const title = document.getElementById('noteTitleField').value;
+            const content = document.getElementById('noteContentField').value;
+            const color = document.getElementById('noteColorField').value;
+            const tag = document.getElementById('noteTagField').value;
+            const attachment = document.getElementById('noteAttachmentField').value;
+            const isCode = document.getElementById('noteIsCodeField').checked;
+
+            if (id) {
+                // Update note
+                notes = notes.map(n => n.id == id ? { ...n, title, content, colorHex: color, tag, imageUris: attachment, isCode: isCode } : n);
+            } else {
+                // Add new note
+                notes.push({
+                    id: Date.now(),
+                    title,
+                    content,
+                    tag,
+                    colorHex: color,
+                    imageUris: attachment,
+                    isCode: isCode
+                });
+            }
+
+            saveToStorage();
+            closeNoteModal();
+            renderNotes();
+        }
+
+
+        // ================= MONEY LEDGER FEATURE =================
+        function renderLedger() {
+            const tbody = document.getElementById('transactionTableBody');
+            tbody.innerHTML = '';
+
+            if (transactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-12 text-center text-plum-pale/40">
+                            <i class="fa-solid fa-piggy-bank text-3xl mb-3 block"></i>
+                            <p class="text-xs">No transaction records entered yet.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            transactions.forEach(trans => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-plum-dark/40 hover:bg-plum-dark/10 transition";
+                
+                const typeIcon = trans.isIncome 
+                    ? '<span class="text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-500/20 text-[10px] uppercase font-bold"><i class="fa-solid fa-circle-arrow-up"></i> Deposit</span>' 
+                    : '<span class="text-rose-400 bg-rose-950/40 px-2 py-0.5 rounded-full border border-rose-500/20 text-[10px] uppercase font-bold"><i class="fa-solid fa-circle-arrow-down flex-inline"></i> Expense</span>';
+                
+                const amountClass = trans.isIncome ? 'text-emerald-400' : 'text-plum-pale/90';
+                const sign = trans.isIncome ? '+' : '-';
+
+                tr.innerHTML = `
+                    <td class="py-3 px-5 font-bold text-white leading-tight">
+                        ${trans.title}
+                        <span class="block text-[10px] text-plum-pale/40 font-medium mt-0.5">${trans.date}</span>
+                    </td>
+                    <td class="py-3 px-5 font-semibold text-plum-pale/80">${trans.category}</td>
+                    <td class="py-3 px-5 text-center">${typeIcon}</td>
+                    <td class="py-3 px-5 text-right font-black font-display text-xs ${amountClass}">${sign}₹${trans.amount.toFixed(2)}</td>
+                    <td class="py-3 px-5 text-center">
+                        <button onclick="deleteTransaction(${trans.id})" class="text-plum-pale/40 hover:text-red-400 transition text-[11px]"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveToStorage();
+            renderLedger();
+        }
+
+        function openAddTransactionModal() {
+            document.getElementById('ledgerTitleField').value = '';
+            document.getElementById('ledgerAmountField').value = '';
+            document.getElementById('ledgerTypeField').value = 'expense';
+            updateLedgerCategories();
+            document.getElementById('ledgerModal').classList.remove('hidden');
+        }
+
+        function closeLedgerModal() {
+            document.getElementById('ledgerModal').classList.add('hidden');
+        }
+
+        function updateLedgerCategories() {
+            const type = document.getElementById('ledgerTypeField').value;
+            const select = document.getElementById('ledgerCategoryField');
+            select.innerHTML = '';
+
+            const categories = type === 'income'
+                ? ["Salary 💵", "Allowance 🍩", "Refund 🪙", "Gifts 🎁"]
+                : ["Food 🍔", "Transit 🚌", "Leisure 🎮", "Shopping 🛍️", "Bills ⚡"];
+
+            categories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.innerText = cat;
+                select.appendChild(opt);
+            });
+        }
+
+        function handleSaveTransaction(event) {
+            event.preventDefault();
+            const title = document.getElementById('ledgerTitleField').value;
+            const amount = parseFloat(document.getElementById('ledgerAmountField').value);
+            const type = document.getElementById('ledgerTypeField').value;
+            const category = document.getElementById('ledgerCategoryField').value;
+
+            const isIncome = type === 'income';
+
+            // Check if amount is valid
+            if (isNaN(amount) || amount <= 0) {
+                alert('Please enter a valid monetary amount!');
+                return;
+            }
+
+            // Get format date
+            const now = new Date();
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const formattedDate = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+            transactions.unshift({
+                id: Date.now(),
+                title,
+                amount,
+                isIncome,
+                category,
+                date: formattedDate
+            });
+
+            saveToStorage();
+            closeLedgerModal();
+            renderLedger();
+        }
+
+
+        // ================= CALENDAR SCHEDULE FEATURE =================
+        function renderCalendar() {
+            renderCalendarWeeks();
+            renderAgenda();
+        }
+
+        function renderCalendarWeeks() {
+            const grid = document.getElementById('calendarDaysGrid');
+            grid.innerHTML = '';
+
+            // Render June 2026 Monthly calendar blocks (June 2026 starts on Monday 1st)
+            // Empty grid placeholders for offset representation (June 1st, 2026 is Monday -> 1 empty Sunday slot)
+            const emptyOffset = 1;
+            for (let i = 0; i < emptyOffset; i++) {
+                const empty = document.createElement('div');
+                empty.className = "py-2.5 opacity-0";
+                grid.appendChild(empty);
+            }
+
+            // June has 30 days
+            const daysInMonth = 30;
+            for (let d = 1; d <= daysInMonth; d++) {
+                const cell = document.createElement('div');
+                const isToday = d === selectedDay;
+                
+                // Represent scheduled indicators
+                const hasEvents = events.some(e => e.day === d);
+
+                cell.className = `py-3 font-semibold text-center rounded-xl cursor-pointer transition relative group ${
+                    isToday 
+                        ? 'bg-plum text-white font-bold border border-plum-pale/30' 
+                        : 'bg-plum-deep/50 hover:bg-plum-dark/40 text-plum-pale'
+                }`;
+                cell.innerText = d;
+                cell.onclick = () => selectCalendarDay(d);
+
+                if (hasEvents) {
+                    const dot = document.createElement('span');
+                    dot.className = `absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ${isToday ? 'bg-cream' : 'bg-[#E25C80]'}`;
+                    cell.appendChild(dot);
+                }
+
+                grid.appendChild(cell);
+            }
+        }
+
+        function selectCalendarDay(day) {
+            selectedDay = day;
+            renderCalendar();
+        }
+
+        function renderAgenda() {
+            const list = document.getElementById('eventsListContainer');
+            list.innerHTML = '';
+
+            const dayEvents = events.filter(e => e.day === selectedDay);
+
+            if (dayEvents.length === 0) {
+                list.innerHTML = `
+                    <div class="py-6 text-center text-plum-pale/30">
+                        <i class="fa-regular fa-calendar text-2xl mb-1.5 block text-opacity-40"></i>
+                        <p class="text-[10px] font-bold">Nothing scheduled for June ${selectedDay}, 2026</p>
+                    </div>
+                `;
+                return;
+            }
+
+            dayEvents.forEach(ev => {
+                const div = document.createElement('div');
+                div.className = "bg-plum-deep/80 border border-plum/20 p-3 rounded-xl space-y-1.5 text-xs relative";
+                
+                let labelColor = 'border-amber-400';
+                if (ev.priority === 'High') labelColor = 'border-rose-400';
+                if (ev.priority === 'Low') labelColor = 'border-blue-400';
+
+                div.className += ` border-l-[3.5px] ${labelColor}`;
+
+                div.innerHTML = `
+                    <div class="flex justify-between items-start gap-1">
+                        <h4 class="font-bold text-white text-[11px] leading-tight">${ev.title}</h4>
+                        <button onclick="deleteEvent(${ev.id})" class="text-plum-pale/30 hover:text-red-400 text-[10px] p-0.5"><i class="fa-solid fa-circle-minus"></i></button>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[9px] text-plum-pale/60 font-semibold">
+                        <span><i class="fa-regular fa-clock"></i> ${ev.time}</span>
+                        <span>&bull;</span>
+                        <span>June ${ev.day}, 2026</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function deleteEvent(id) {
+            events = events.filter(e => e.id !== id);
+            saveToStorage();
+            renderCalendar();
+        }
+
+        function openAddEventModal() {
+            document.getElementById('eventTitleField').value = '';
+            document.getElementById('eventTimeField').value = '10:00';
+            document.getElementById('eventPriorityField').value = 'Medium';
+            document.getElementById('eventModal').classList.remove('hidden');
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').classList.add('hidden');
+        }
+
+        function handleSaveEvent(event) {
+            event.preventDefault();
+            const title = document.getElementById('eventTitleField').value;
+            const timeRaw = document.getElementById('eventTimeField').value;
+            const priority = document.getElementById('eventPriorityField').value;
+
+            // Format time clean (E.g. 10:00 -> 10:00 AM)
+            const hour = parseInt(timeRaw.split(':')[0]);
+            const min = timeRaw.split(':')[1];
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const formattedHour = hour % 12 === 0 ? 12 : hour % 12;
+            const formattedTime = `${formattedHour}:${min} ${ampm}`;
+
+            events.push({
+                id: Date.now(),
+                title,
+                time: formattedTime,
+                priority,
+                day: selectedDay
+            });
+
+            saveToStorage();
+            closeEventModal();
+            renderCalendar();
+        }
+
+        function prevMonth() {
+            alert('Cozy Calendar limited to June 2026 active test tracking.');
+        }
+
+        function nextMonth() {
+            alert('Cozy Calendar limited to June 2026 active test tracking.');
+        }
+
+
+        // ================= CLOUD SYNC & FIREBASE BACKUP SIMULATOR =================
+        function openSyncDialog() {
+            document.getElementById('webRtdbUrl').value = localStorage.getItem('alofz_firebase_rtdb_url') || 'https://alofz-daily-default-rtdb.firebaseio.com/';
+            document.getElementById('webSyncPath').value = localStorage.getItem('alofz_firebase_sync_path') || 'aloofallu123_gmail_com';
+            document.getElementById('webAuthSecret').value = localStorage.getItem('alofz_firebase_auth_secret') || '';
+            document.getElementById('syncDialog').classList.remove('hidden');
+        }
+
+        function closeSyncDialog() {
+            document.getElementById('syncDialog').classList.add('hidden');
+        }
+
+        function triggerWebBackup() {
+            const rtdbUrl = document.getElementById('webRtdbUrl').value.trim();
+            const syncPath = document.getElementById('webSyncPath').value.trim().replace(/\//g, '');
+            const authSecret = document.getElementById('webAuthSecret').value.trim();
+
+            if (!rtdbUrl) {
+                alert("Please enter a valid Firebase Realtime Database URL!");
+                return;
+            }
+
+            // Save configuration
+            localStorage.setItem('alofz_firebase_rtdb_url', rtdbUrl);
+            localStorage.setItem('alofz_firebase_sync_path', syncPath);
+            localStorage.setItem('alofz_firebase_auth_secret', authSecret);
+
+            const btn = document.getElementById('backupBtn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Synchronizing with Firebase...';
+            btn.disabled = true;
+
+            // Clean URL
+            const cleanUrl = rtdbUrl.replace(/\/$/, "");
+            const cleanPath = syncPath ? syncPath : "aloofallu123_gmail_com";
+            
+            let fetchUrl = `${cleanUrl}/${cleanPath}.json`;
+            if (authSecret) {
+                fetchUrl += `?auth=${authSecret}`;
+            }
+
+            // Two-way sync via REST API
+            fetch(fetchUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("HTTP connection error: status " + response.status);
+                    }
+                    return response.json();
+                })
+                .then(cloudData => {
+                    let lastUpdatedLocal = parseInt(localStorage.getItem('alofz_last_updated_time')) || 0;
+                    let cloudLastUpdated = (cloudData && cloudData.lastUpdated) ? parseInt(cloudData.lastUpdated) : 0;
+
+                    if (cloudData && cloudLastUpdated > lastUpdatedLocal) {
+                        // Check if we have local unsynced content to merge
+                        const localUnsyncedTasks = (tasks || []).filter(t => t.id > 2147483647);
+                        const localUnsyncedNotes = (notes || []).filter(n => n.id > 2147483647);
+                        const localUnsyncedTransactions = (transactions || []).filter(tx => tx.id > 2147483647);
+                        const localUnsyncedEvents = (events || []).filter(e => e.id > 2147483647);
+
+                        if (localUnsyncedTasks.length > 0 || localUnsyncedNotes.length > 0 || localUnsyncedTransactions.length > 0 || localUnsyncedEvents.length > 0) {
+                            if (cloudData.tasks !== undefined) tasks = [...cloudData.tasks, ...localUnsyncedTasks];
+                            if (cloudData.notes !== undefined) notes = [...cloudData.notes, ...localUnsyncedNotes];
+                            if (cloudData.transactions !== undefined) transactions = [...cloudData.transactions, ...localUnsyncedTransactions];
+                            else if (cloudData.ledger !== undefined) transactions = [...cloudData.ledger, ...localUnsyncedTransactions];
+                            if (cloudData.events !== undefined) events = [...cloudData.events, ...localUnsyncedEvents];
+
+                            lastUpdatedLocal = Math.max(cloudLastUpdated, Date.now()) + 1000;
+                            localStorage.setItem('alofz_last_updated_time', lastUpdatedLocal.toString());
+                            saveToStorage();
+
+                            const uploadPayload = {
+                                lastUpdated: lastUpdatedLocal,
+                                tasks: tasks,
+                                notes: notes,
+                                transactions: transactions,
+                                ledger: transactions,
+                                events: events
+                            };
+                            fetch(fetchUrl, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(uploadPayload)
+                            }).then(() => {
+                                finishSyncSuccess("Merged your cozy unsynced additions and synced with Cloud! ✅");
+                            });
+                        } else {
+                            if (cloudData.tasks !== undefined) tasks = cloudData.tasks;
+                            if (cloudData.notes !== undefined) notes = cloudData.notes;
+                            if (cloudData.transactions !== undefined) transactions = cloudData.transactions;
+                            else if (cloudData.ledger !== undefined) transactions = cloudData.ledger;
+                            if (cloudData.events !== undefined) events = cloudData.events;
+
+                            lastUpdatedLocal = cloudLastUpdated;
+                            localStorage.setItem('alofz_last_updated_time', lastUpdatedLocal.toString());
+                            saveToStorage();
+
+                            finishSyncSuccess("Successfully pulled newer data from cloud database! ✅");
+                        }
+
+                        // Refresh UI
+                        if (typeof renderTasks === 'function') renderTasks();
+                        if (typeof renderNotes === 'function') renderNotes();
+                        if (typeof renderTransactions === 'function') renderTransactions();
+                        if (typeof renderLedger === 'function') renderLedger();
+                        if (typeof renderCalendar === 'function') renderCalendar();
+                        updateStatsAndWidgets();
+                    } else {
+                        // Local is newer or equal! Let's upload local database to cloud.
+                        // We increment/set local last updated time to ensure it is the latest
+                        const nowTimestamp = Date.now();
+                        localStorage.setItem('alofz_last_updated_time', nowTimestamp.toString());
+
+                        const uploadPayload = {
+                            lastUpdated: nowTimestamp,
+                            tasks: tasks,
+                            notes: notes,
+                            transactions: transactions,
+                            ledger: transactions,
+                            events: events
+                        };
+
+                        return fetch(fetchUrl, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(uploadPayload)
+                        })
+                        .then(putResponse => {
+                            if (!putResponse.ok) {
+                                throw new Error("HTTP write error: status " + putResponse.status);
+                            }
+                            finishSyncSuccess("Local data uploaded and backed up to Firebase Cloud! ✅");
+                        });
+                    }
+                })
+                .catch(err => {
+                    console.error("Firebase Sync Error:", err);
+                    let errMsg = err.message || err;
+                    if (errMsg.includes("Permission denied") || errMsg.includes("401") || errMsg.includes("403")) {
+                        errMsg = "Permission Denied: Check read/write rules in your Firebase Realtime Database!";
+                    }
+                    alert("Firebase Live Sync Failed!\n\n" + errMsg);
+                    
+                    btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Sync Cloud Database';
+                    btn.disabled = false;
+                });
+
+            function finishSyncSuccess(msg) {
+                const now = new Date();
+                const nowStr = now.toLocaleTimeString() + ", " + now.toLocaleDateString();
+                localStorage.setItem('alofz_last_sync', nowStr);
+                document.getElementById('syncLastTime').innerText = nowStr;
+                document.getElementById('syncStatusBadge').classList.remove('hidden');
+
+                btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Sync Cloud Database';
+                btn.disabled = false;
+
+                alert(msg);
+                closeSyncDialog();
+                updateStatsAndWidgets();
+            }
+        }
+
+        // Programmatic exports as JSON files for migration/shared hosting backups
+        function downloadBackupJson() {
+            const blobData = {
+                user: 'aloofallu123@gmail.com',
+                timestamp: Date.now(),
+                tasks,
+                notes,
+                transactions,
+                events
+            };
+            const jsonString = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(blobData, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", jsonString);
+            dlAnchor.setAttribute("download", "alofz_cozy_backup_ledger.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+        }
+
+        // Programmatic imports as JSON files
+        function uploadBackupJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.tasks || parsed.notes || parsed.transactions) {
+                        tasks = parsed.tasks || tasks;
+                        notes = parsed.notes || notes;
+                        transactions = parsed.transactions || transactions;
+                        events = parsed.events || events;
+                        saveToStorage();
+                        
+                        alert('🔄 Backup data imports matching aloofallu123@gmail.com loaded successfully!');
+                        location.reload();
+                    } else {
+                        alert('Invalid backup structure. Make sure import contains tasks/notes arrays.');
+                    }
+                } catch (err) {
+                    alert('Error parsing JSON backup stream: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>

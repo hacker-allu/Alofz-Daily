@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Main widget card container -->
+    <path
+        android:pathData="M15,15 h90 a10,10 0 0 1 10,10 v70 a10,10 0 0 1 -10,10 h-90 a10,10 0 0 1 -10,-10 v-70 a10,10 0 0 1 10,-10 Z"
+        android:fillColor="#FFF5F7"
+        android:strokeColor="#FFD1D8"
+        android:strokeWidth="2"/>
+    <!-- Header title representation -->
+    <path
+        android:pathData="M25,32 h40"
+        android:strokeColor="#FF5252"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"/>
+    <!-- Checklist items (checked and unchecked boxes) -->
+    <!-- Item 1: Circle + line -->
+    <path
+        android:pathData="M28,52 A4,4 0 1 1 20,52 A4,4 0 1 1 28,52 Z"
+        android:fillColor="#FF8A80"/>
+    <path
+        android:pathData="M38,52 h55"
+        android:strokeColor="#4E342E"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"/>
+    <!-- Item 2: Circle + line -->
+    <path
+        android:pathData="M28,72 A4,4 0 1 1 20,72 A4,4 0 1 1 28,72 Z"
+        android:fillColor="#FF8A80"/>
+    <path
+        android:pathData="M38,72 h40"
+        android:strokeColor="#4E342E"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"/>
+</vector>

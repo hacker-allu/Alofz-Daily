@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_item_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp">
+
+        <!-- Interactive checkbox area using clean Vector SVG -->
+        <ImageView
+            android:id="@+id/checkbox_click_area"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_widget_unchecked"
+            android:layout_marginRight="8dp"
+            android:contentDescription="Checkbox" />
+
+        <!-- Task title -->
+        <TextView
+            android:id="@+id/txt_task_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Always stay happy"
+            android:textSize="11sp"
+            android:textColor="#3E2723"
+            android:ellipsize="end"
+            android:maxLines="2" />
+    </LinearLayout>
+
+    <!-- Ruled notebook sheet line -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0.75dp"
+        android:background="#CFD8DC"
+        android:layout_marginLeft="4dp"
+        android:layout_marginRight="4dp" />
+
+</LinearLayout>

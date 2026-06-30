@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_calendar"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+
+        <TextView
+            android:id="@+id/widget_calendar_title"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Alofz Month Events 📅"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="#311B92" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cozy Calendar"
+            android:textSize="8sp"
+            android:textColor="#5E35B1"
+            android:textStyle="italic" />
+    </LinearLayout>
+
+    <!-- Calendar GridView -->
+    <GridView
+        android:id="@+id/widget_calendar_grid"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:numColumns="7"
+        android:verticalSpacing="2dp"
+        android:horizontalSpacing="2dp"
+        android:gravity="center"
+        android:stretchMode="columnWidth" />
+
+    <!-- Direct bottom navigation link -->
+    <TextView
+        android:id="@+id/btn_open_calendar"
+        android:layout_width="match_parent"
+        android:layout_height="22dp"
+        android:background="@drawable/widget_button_calendar"
+        android:text="Open Event Planner 📅"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:gravity="center"
+        android:layout_marginTop="4dp" />
+</LinearLayout>

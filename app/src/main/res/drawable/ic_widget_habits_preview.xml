@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <!-- Main habit card container -->
+    <path
+        android:pathData="M15,15 h90 a10,10 0 0 1 10,10 v70 a10,10 0 0 1 -10,10 h-90 a10,10 0 0 1 -10,-10 v-70 a10,10 0 0 1 10,-10 Z"
+        android:fillColor="#E0F2F1"
+        android:strokeColor="#B2DFDB"
+        android:strokeWidth="2"/>
+    <!-- Title: Habits tracker -->
+    <path
+        android:pathData="M25,32 h40"
+        android:strokeColor="#00796B"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"/>
+    <!-- Cute glowing habit flame/icon mockups and rows -->
+    <!-- Habit Row 1 -->
+    <path
+        android:pathData="M25,56 h30"
+        android:strokeColor="#26A69A"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"/>
+    <!-- Glowing flame representation -->
+    <path
+        android:pathData="M95,54 C100,50 100,40 95,43 C91,46 91,52 95,54 Z"
+        android:fillColor="#FF7043"/>
+    <!-- Habit Row 2 -->
+    <path
+        android:pathData="M25,76 h45"
+        android:strokeColor="#26A69A"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"/>
+    <!-- Glowing flame representation 2 -->
+    <path
+        android:pathData="M95,74 C100,70 100,60 95,63 C91,66 91,72 95,74 Z"
+        android:fillColor="#FF7043"/>
+</vector>
